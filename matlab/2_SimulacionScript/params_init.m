@@ -22,6 +22,6 @@ run('params_radar.m');
 % Posición inicial del cuadricóptero [x, y, z] (m)
 pos0_q = [0; 0; 0];
 % Posición inicial del Céfiro [x, y, z] (m) - a cierta distancia
-pos0_c = [1000; 500; 200];
+pos0_c = [1000; 500; 100];
 
 disp('Parámetros de simulación inicializados correctamente.');

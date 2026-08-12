@@ -1,4 +1,7 @@
 {
+    "files.associations": {
+        "*.m": "matlab"
+    },
     "latex-workshop.formatting.latex": "latexindent",
     "latex-workshop.formatting.latexindent.path": "/Users/sentinel/Desktop/TFG_pedro/.vscode/latexindent_wrapper.sh",
     "latex-workshop.latex.clean.command": "/Library/TeX/texbin/latexmk",
