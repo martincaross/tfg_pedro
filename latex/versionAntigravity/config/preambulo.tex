@@ -1,0 +1,79 @@
+%% Idioma y codificación de fuentes
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\spanishdecimal{.}
+
+%% Espaciado de párrafos: sin sangría, con espacio entre párrafos (como en el TFG base)
+\usepackage{parskip}
+
+%% Paquetes útiles
+\usepackage{minted} 
+\usepackage{amscd,amsfonts,amssymb,amsmath,amsthm,bm} % bm añadido para negritas matemáticas
+\usepackage{graphicx}
+\usepackage{emptypage}
+\usepackage{geometry}
+\geometry{a4paper,tmargin=45mm,bmargin=41mm,lmargin=28mm,rmargin=28mm,headheight=14mm,headsep=10mm}
+\usepackage{pdfpages} % Para incluir archivos pdf externos
+\usepackage{eurosym} % Para símbolo \euro
+\usepackage{tocbibind} % Para que los índices aparezcan en el propio índice
+\usepackage{etoc} % Para poner bien índices parciales
+\usepackage{setspace} % Interlineados
+\usepackage{colortbl} % Líneas de tablas en colores (para la portada)
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+
+%% Configuración de cabeceras y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\nouppercase\rightmark}
+\fancyhead[RE]{\slshape \nouppercase\leftmark}
+\fancyhead[LO]{Pedro} % Cambiar por el nombre completo si es necesario
+\fancyhead[RO]{Trabajo Fin de Grado / Máster}
+\fancyfoot[C]{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% Redefine the plain page style
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{Página \thepage\ de \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}% Line at the header invisible
+  \renewcommand{\footrulewidth}{0.4pt}% Line at the footer visible
+}
+
+% Para que ponga el documento en la cabecera
+\let\Oldpart\part
+\newcommand{\parttitle}{}
+\renewcommand{\part}[1]{\Oldpart{#1}\renewcommand{\parttitle}{#1}}
+\renewcommand\rightmark{\parttitle}
+
+% Para evitar que ponga Capítulo y Anexo en la cabecera
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+
+% Que la bibliografía sea sección, y además numerada
+\makeatletter
+\renewenvironment{thebibliography}[1]
+     {\section{\bibname}%
+      \@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}%
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \endlist}
+\makeatother
+
+\raggedbottom % para que el espacio de la página lo deje arriba (fotos no separadas del texto)

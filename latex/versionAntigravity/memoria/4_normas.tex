@@ -1,0 +1,166 @@
+\chapter{Normas y referencias}
+\label{ch:normas}
+
+\section{Disposiciones legales y normas aplicadas}
+
+\begin{itemize}
+    \item \textbf{UNE 157001:2014}, \textit{Criterios generales para la elaboración formal de los documentos que constituyen un proyecto técnico.}
+    \item \textbf{EASA Delegated Regulation (EU) 2019/945} relativa a los sistemas de aeronaves no tripuladas y operadores de terceros países.
+    \item \textbf{Real Decreto 517/2019} por el que se aprueba el Reglamento que regula las condiciones de explotación de aeronaves civiles pilotadas por control remoto en España.
+\end{itemize}
+
+\section{Programas de cálculo}
+
+\subsection{MATLAB R2026a}
+
+El programa de cálculo en el que se basa este proyecto es MATLAB, de MathWorks. Esta es una herramienta de programación y cálculo numérico multifuncional que permite realizar análisis de datos, gráficas, programas y aplicaciones \cite{MATLAB2026}.
+
+En este proyecto, MATLAB se emplea para inicializar y centralizar todos los parámetros físicos de ambas aeronaves (archivos \texttt{params\_quad.m} y \texttt{params\_cefiro.m}), ejecutar la simulación principal mediante el script \texttt{run\_sim.m} y obtener y representar gráficamente los resultados. La versión utilizada es MATLAB R2026a, con la licencia estudiantil proporcionada por la Universidad de Cádiz.
+
+\subsection{Simulink}
+
+Simulink es una herramienta integrada en MATLAB que permite diseñar y simular sistemas dinámicos mediante diagramas de bloques. Su principal ventaja reside en la capacidad de trabajar con modelos que abarcan múltiples dominios y simularlos de forma integrada antes de su implementación en hardware \cite{Simulink2026}. En este proyecto, Simulink se emplea como referencia y entorno de validación cruzada para los modelos dinámicos.
+
+\begin{thebibliography}{X}
+\raggedright
+
+\bibitem{Gavilan2012}
+\textsc{Francisco Rafael Gavilán Jiménez}.
+\newblock \textit{Sistemas de Control y Guiado para Vehículos Aéreos No Tripulados: Diseño de Algoritmos y Sistemas Embarcados}.
+\newblock {\em Tesis Doctoral}.
+\newblock Departamento de Ingeniería Aeroespacial y Mecánica de Fluidos, Universidad de Sevilla, 2012.
+
+\bibitem{Shneydor1998}
+\textsc{N. A. Shneydor}.
+\newblock \textit{Missile Guidance and Pursuit: Kinematics, Dynamics and Control}.
+\newblock Woodhead Publishing, Cambridge, 1998.
+
+\bibitem{Zarchan2012}
+\textsc{Paul Zarchan}.
+\newblock \textit{Tactical and Strategic Missile Guidance}, 6.ª edición.
+\newblock AIAA Progress in Astronautics and Aeronautics, Vol. 239, 2012.
+
+\bibitem{Cefiro}
+\textsc{Damián Rivas Rivas, Sergio Esteban}.
+\newblock \textit{El UAV ``Céfiro'' de la ETSI de Sevilla: Proyecto, Construcción y Primeros Vuelos}.
+\newblock {\em Comunicación técnica}.
+\newblock Departamento de Ingeniería Aeroespacial y Mecánica de Fluidos, Universidad de Sevilla.
+
+\bibitem{Valenzuela}
+\textsc{Alfonso Valenzuela}.
+\newblock \textit{Rotary Wing}.
+\newblock {\em Apuntes de clase, Master RPAS}.
+
+\bibitem{GilMATLAB}
+\textsc{Manuel Gil}.
+\newblock \textit{Modelling, Simulation and Control of Quadrotor Helicopter}.
+\newblock {\em Apuntes de clase, Master RPAS}.
+
+\bibitem{GilControl}
+\textsc{Manuel Gil}.
+\newblock \textit{Control Systems Applied to Helicopters and Quadrotors}.
+\newblock {\em Apuntes de clase, Master RPAS}.
+
+\bibitem{Murillo2020}
+\textsc{Javier Murillo Burgos}.
+\newblock \textit{Estructura de control en cascada para vehículo aéreo multirrotor}.
+\newblock {\em Trabajo Fin de Grado}.
+\newblock Universidad de Sevilla, 2020.
+
+\bibitem{Mahony2012}
+\textsc{Robert Mahony, Vijay Kumar, Peter Corke}.
+\newblock \textit{Multirotor Aerial Vehicles: Modeling, Estimation, and Control of Quadrotor}.
+\newblock {\em IEEE Robotics \& Automation Magazine}, vol. 19, no. 3, pp. 20--32, 2012.
+
+\bibitem{AlphaBeta}
+\textsc{Roger A. Iltis}.
+\newblock \textit{A comparison of the alpha-beta and Kalman filter for target tracking}.
+\newblock {\em IEEE Transactions on Aerospace and Electronic Systems}, 1994.
+
+\bibitem{MATLAB2026}
+\textsc{MathWorks}.
+\newblock MATLAB R2026a.
+\newblock {\em Página web}.
+\newblock \url{https://es.mathworks.com/products/matlab.html}.
+\newblock Consultado en Agosto de 2026.
+
+\bibitem{Simulink2026}
+\textsc{MathWorks}.
+\newblock Simulink.
+\newblock {\em Página web}.
+\newblock \url{https://es.mathworks.com/products/simulink.html}.
+\newblock Consultado en Agosto de 2026.
+
+\bibitem{Omenya2023}
+\newblock \textsc{Juan Luis Omeñana}.
+\newblock \textit{Los vehículos aéreos no tripulados (UAV) tendrán un valor de 72320 millones para 2028}.
+\newblock {\em Página web}.
+\newblock Consultado en 2023.
+
+\bibitem{Guilmartin}
+\textsc{John F. Guilmartin}.
+\newblock \textit{Unmanned aerial vehicle}.
+\newblock \url{https://www.britannica.com/technology/unmanned-aerial-vehicle}.
+\newblock {\em Página web}.
+\newblock Consultado en 2023.
+
+\bibitem{Patrol}
+\textsc{Sandglass Patrol}.
+\newblock \textit{Quadcopter steampunk de 1907}.
+\newblock \url{https://blog.sandglasspatrol.com/quadcopter-steampunk-de-1907/}.
+\newblock {\em Página web}.
+
+\bibitem{Bryan}
+\textsc{Bryan Swopes}.
+\newblock \textit{4 May 1924}.
+\newblock \url{https://www.thisdayinaviation.com/4-1924/}.
+\newblock {\em Página web}.
+
+\bibitem{Jakob}
+\textsc{Jakob Oréjov}.
+\newblock \textit{Así volaba el 'Pulpo volador' del diseñador Georgui Bothezat}.
+\newblock {\em Página web}.
+\newblock \url{https://es.rbth.com/technologias/86326-asi-volaba-pulpo-volador-disenador-georgui-bothezat}.
+
+\bibitem{Gable}
+\textsc{C. Gablehouse}.
+\newblock \textit{Convertawings Model A}.
+\newblock \url{http://www.aviastar.org/helicopters_eng/convertawings.php}.
+\newblock {\em Página web}.
+
+\bibitem{Hard}
+\textsc{S. Harding}.
+\newblock \textit{Curtiss-Wright VZ-7}.
+\newblock \url{http://www.aviastar.org/helicopters_eng/curtiss_vz-7.php}.
+\newblock {\em Página web}.
+
+\bibitem{Chloe}
+\textsc{Chloe Gutiérrez}.
+\newblock \textit{Cómo los drones han superado a 'Regreso al Futuro'}.
+\newblock \url{https://elmercantil.com/2020/10/24/como-los-drones-han-superado-a-regreso-al-futuro/}.
+\newblock {\em Página web}.
+
+\bibitem{Bod}
+\textsc{Bobzwik}.
+\newblock \textit{Quadcopter Simulation and Control (Quad SimCon)}.
+\newblock \url{https://github.com/bobzwik/Quadcopter_SimCon}.
+\newblock {\em Página web}.
+
+\bibitem{Ab}
+\textsc{Abhijitmajumdar}.
+\newblock \textit{Quadcopter simulator}.
+\newblock \url{https://github.com/abhijitmajumdar/Quadcopter_simulator}.
+\newblock {\em Página web}.
+
+\bibitem{Peter}
+\textsc{Peter Zipfel}.
+\newblock \textit{C++ Architecture for UAV Simulations}.
+\newblock {\em Memoria de congreso}, 2007.
+
+\bibitem{Javi}
+\textsc{Javier Merino, Raul Gomez, Hector Posadas, Eugenio Villar}.
+\newblock \textit{Multilevel host-compiled simulation framework for ROS-based UAV services using ArduCopter}.
+\newblock {\em Memoria de congreso}.
+\newblock Universidad de Cantabria.
+
+\end{thebibliography}

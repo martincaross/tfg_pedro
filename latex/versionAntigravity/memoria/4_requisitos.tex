@@ -1,0 +1,12 @@
+\chapter{Requisitos de Diseño}
+\label{ch:requisitos}
+
+El diseño del sistema de interceptación debe satisfacer los siguientes requisitos operativos y funcionales:
+
+\begin{itemize}
+    \item \textbf{REQ-01:} El cuadricóptero debe ser capaz de interceptar un objetivo con velocidad de crucero aproximada de 20 m/s.
+    \item \textbf{REQ-02:} El sistema de propulsión del dron interceptor debe sostener operaciones al 85-90\% de su empuje máximo para mantener ventajas cinemáticas.
+    \item \textbf{REQ-03:} El sistema de guiado debe actualizar el vector de intercepción basado en datos de radar con una frecuencia de 10 Hz.
+    \item \textbf{REQ-04:} Los algoritmos deben ejecutarse en tiempo real o en su defecto ser simulables en un entorno de desarrollo estructurado (MATLAB) para validación de tiempo discreto.
+    \item \textbf{REQ-05:} El dron interceptor asume un incremento de masa constante debido a la integración de la carga explosiva ($m_{carga}$).
+\end{itemize}

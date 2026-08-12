@@ -1,0 +1,68 @@
+\chapter{Resultados finales}
+\label{ch:resultados}
+
+Este capítulo resume los resultados obtenidos en la validación en simulación del sistema de interceptación. Los escenarios se ejecutan en MATLAB R2026a mediante el script \texttt{run\_sim.m}. Las gráficas y tablas definitivas se añadirán una vez completadas las campañas de simulación.
+
+\section{Descripción de los escenarios de simulación}
+
+Se definen los siguientes escenarios de prueba:
+
+\begin{enumerate}
+    \item \textbf{Escenario base:} Céfiro en trayectoria recta a 20 m/s, sin viento, posición inicial del interceptor conocida exactamente. Permite verificar la convergencia de la ley PN.
+    \item \textbf{Escenario con ruido de radar:} Introducción del ruido gaussiano en la medida de posición del objetivo. Validación del estimador Alpha-Beta.
+    \item \textbf{Escenario con viento:} Perturbación estocástica de viento con componente constante y ráfagas ($A_{gust}$ variable). Análisis de robustez.
+    \item \textbf{Escenario con carga explosiva:} Variación de $m_{carga}$ para estudiar la degradación de la maniobrabilidad del interceptor.
+\end{enumerate}
+
+\section{Métricas de evaluación}
+
+Para cada escenario se evalúan las siguientes métricas:
+\begin{itemize}
+    \item \textbf{Distancia de intercepción mínima} ($d_{min}$): Distancia mínima alcanzada entre interceptor y objetivo durante la simulación. El criterio de éxito es $d_{min} \leq 2$ m.
+    \item \textbf{Tiempo de intercepción} ($t_{int}$): Tiempo transcurrido desde el inicio hasta que se cumple el criterio de éxito.
+    \item \textbf{Saturación del empuje}: Porcentaje del tiempo de simulación en que los rotores operan al límite de RPM.
+\end{itemize}
+
+\section{Resultados}
+\label{sec:resultados_simulacion}
+
+% ============================================================
+% PENDIENTE: Añadir gráficas de trayectorias 3D (MATLAB export)
+% ============================================================
+\begin{figure}[h]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{figuras/trayectoria_3d_base.png}
+    \fbox{\parbox{0.8\textwidth}{\centering\textit{[Pendiente: Gráfica 3D de la trayectoria de intercepción — Escenario base]}}}
+    \caption{Trayectoria 3D del interceptor y del Céfiro — Escenario base.}
+    \label{fig:tray3d_base}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{figuras/distancia_tiempo.png}
+    \fbox{\parbox{0.8\textwidth}{\centering\textit{[Pendiente: Distancia interceptor-objetivo vs. tiempo — Todos los escenarios]}}}
+    \caption{Evolución de la distancia entre interceptor y objetivo.}
+    \label{fig:dist_tiempo}
+\end{figure}
+
+\section{Trabajos futuros}
+\label{sec:trabajos_futuros}
+
+\begin{itemize}
+    \item Implementación de la Navegación Proporcional Aumentada (APN) y comparación con la PN clásica ante maniobras evasivas del Céfiro.
+    \item Sustitución del estimador Alpha-Beta por un Filtro de Kalman Extendido (EKF) para mejorar el seguimiento ante maniobras bruscas del objetivo.
+    \item Estudio de la influencia de la masa de la carga explosiva ($m_{carga}$) en la envolvente de intercepción mediante análisis de sensibilidad tipo Montecarlo.
+    \item Extensión del modelo de radar para incluir limitaciones de alcance y sectores de cobertura angulares.
+\end{itemize}
+
+\section{Orden de prioridad entre los documentos básicos}
+\label{sec:prioridad}
+
+En caso de contradicción o discrepancia entre los distintos documentos del proyecto, el orden de prioridad a aplicar será el siguiente:
+
+\begin{enumerate}
+    \item Pliego de condiciones
+    \item Presupuesto
+    \item Memoria
+    \item Anexos
+\end{enumerate}

@@ -1,0 +1,77 @@
+\chapter{Definiciones y abreviaturas}
+\label{ch:definiciones}
+
+\section{Abreviaturas}
+
+\begin{table}[htbp]
+\setlength{\arrayrulewidth}{0.3mm}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{l p{12cm}}
+\textbf{Abreviatura} & \textbf{Significado} \\
+\hline
+6-DOF   & Six Degrees of Freedom (Seis grados de libertad) \\
+AESA    & Agencia Estatal de Seguridad Aérea \\
+APN     & Augmented Proportional Navigation (Navegación Proporcional Aumentada) \\
+CG      & Centro de Gravedad \\
+EASA    & European Union Aviation Safety Agency \\
+EKF     & Extended Kalman Filter (Filtro de Kalman Extendido) \\
+GCNP    & Arquitectura de control Guiado-Control-Navegación-Planta \\
+ISA     & International Standard Atmosphere \\
+LOS     & Line of Sight (Línea de Visión) \\
+PID     & Proportional-Integral-Derivative \\
+PN      & Proportional Navigation (Navegación Proporcional) \\
+RPAS    & Remotely Piloted Aircraft System \\
+RPM     & Revoluciones Por Minuto \\
+UAV     & Unmanned Aerial Vehicle (Vehículo Aéreo No Tripulado) \\
+UAS     & Unmanned Aircraft System \\
+ZEM     & Zero Effort Miss (Error de impacto con esfuerzo nulo) \\
+ZOH     & Zero Order Hold (Retenedor de Orden Cero) \\
+\end{tabular}
+\end{table}
+
+\section{Definiciones}
+
+\begin{itemize}
+    \item \textbf{Dron Interceptor (Chaser):} Cuadricóptero multirrotor encargado de perseguir y colisionar con el objetivo. Denominado en el modelo como el sistema ``Chaser''.
+    \item \textbf{Dron Objetivo (Target):} Aeronave de ala fija \textit{Céfiro} que actúa como objetivo a neutralizar. Denominado en el modelo como el sistema ``Target''.
+    \item \textbf{Intercepción cinética (Hard-Kill):} Método de neutralización de amenaza UAV mediante colisión física directa, en contraste con los métodos de soft-kill (inhibición de señal, jamming, etc.).
+    \item \textbf{Navegación Proporcional (PN):} Ley de guiado que genera aceleraciones de maniobra laterales proporcionales a la tasa de rotación de la Línea de Visión (LOS rate), garantizando la colisión bajo condiciones cinemáticas favorables.
+    \item \textbf{Radar terrestre:} Sistema de detección y localización simplificado que proporciona medidas de posición tridimensional del objetivo con frecuencia de actualización de 10 Hz y ruido gaussiano blanco.
+    \item \textbf{Retenedor de Orden Cero (ZOH):} Elemento que mantiene el valor de la última muestra discreta del radar constante entre actualizaciones, modelando la naturaleza discreta de la medida.
+\end{itemize}
+
+\section{Símbolos}
+
+\begin{table}[htbp]
+\setlength{\arrayrulewidth}{0.3mm}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{l p{12cm}}
+\textbf{Símbolo} & \textbf{Descripción} \\
+\hline
+$m$               & Masa total del cuadricóptero (kg) \\
+$m_{base}$        & Masa base del cuadricóptero sin carga (kg) \\
+$m_{carga}$       & Masa de la carga explosiva (kg) \\
+$m_c$             & Masa del Céfiro (kg) \\
+$\mathbf{p}$      & Vector de posición inercial $[x,y,z]^T$ (m) \\
+$\mathbf{R}$      & Matriz de rotación del sistema cuerpo al inercial \\
+$\mathbf{T}_B$    & Vector de empuje en ejes cuerpo (N) \\
+$\mathbf{F}_{drag}$ & Fuerzas de resistencia aerodinámica (N) \\
+$\mathbf{I}$      & Tensor de inercia (kg$\cdot$m$^2$) \\
+$\bm{\omega}$     & Vector de velocidades angulares $[p,q,r]^T$ (rad/s) \\
+$\bm{\tau}$       & Vector de pares de control (N$\cdot$m) \\
+$\phi, \theta, \psi$ & Ángulos de Euler: balance, cabeceo, guiñada (rad) \\
+$N$               & Constante de navegación proporcional \\
+$\dot{\lambda}$   & Tasa de rotación de la línea de visión (rad/s) \\
+$V_{rel}$         & Velocidad relativa entre interceptor y objetivo (m/s) \\
+$V_{viento}$      & Velocidad del viento (m/s) \\
+$V_{const}$       & Componente constante del viento (m/s) \\
+$A_{gust}$        & Amplitud de las ráfagas de viento (m/s) \\
+$\mathbf{w}$      & Ruido blanco unitario \\
+$T_s$             & Período de muestreo del radar (s), $T_s = 0.1$ s \\
+$f_{radar}$       & Frecuencia de actualización del radar (Hz), $f_{radar} = 10$ Hz \\
+$\mathbf{R}_{radar}$ & Matriz de covarianza del ruido de medida del radar \\
+$g$               & Aceleración de la gravedad (9.81 m/s$^2$) \\
+$\Omega$          & Velocidad angular del rotor (rad/s) \\
+$\Omega_{max}$    & Velocidad máxima del rotor (rad/s) \\
+\end{tabular}
+\end{table}

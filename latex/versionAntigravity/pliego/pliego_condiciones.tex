@@ -1,0 +1,18 @@
+\chapter{Pliego de Condiciones}
+\label{ch:pliego}
+
+El presente documento constituye el Pliego de Condiciones Técnicas y Administrativas del proyecto \textit{Sistema de Interceptación Dinámica y Neutralización Kinética de UAVs}. Se establecen aquí las condiciones que regularán la ejecución, desarrollo y validación del simulador y del modelo de control diseñado.
+
+\section{Condiciones Generales}
+El trabajo desarrollado es fundamentalmente algorítmico y de simulación. Por tanto, los bienes entregables corresponden a software desarrollado en MATLAB, diagramas de bloques de Simulink y la presente documentación técnica. No se contempla la fabricación física de elementos en esta fase.
+
+\section{Condiciones de Software y Licencias}
+El desarrollo obliga a usar software con licenciamiento adecuado (MATLAB R2026a). El código generado por el autor se entrega bajo una licencia de uso académico y de investigación. Se garantiza que todas las librerías matemáticas empleadas respetan las normativas de derechos de autor.
+
+\section{Criterios de Aceptación}
+Se considera el diseño válido si y solo si, durante las simulaciones:
+\begin{itemize}
+    \item El cuadricóptero alcanza un radio de intercepción crítico de 2 metros respecto al objetivo.
+    \item La saturación de los rotores no supera el 95\% del límite físico de RPM durante más de 3 segundos continuados.
+    \item La tasa de éxito en condiciones de viento racheado supera el 85\% en pruebas tipo Montecarlo.
+\end{itemize}

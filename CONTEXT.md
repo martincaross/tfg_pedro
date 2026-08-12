@@ -71,4 +71,16 @@ tfg_pedro/
 |---|---|---|
 | Extracción Matemática | ✅ Completado | Modelos y matrices extraídos de `raw/` (TFM, TFG, Tesis). |
 | Refactorización MATLAB | ✅ Completado | Scripts modulares (`params_*.m`, plantas y guiado) creados en `/matlab`. |
-| Memoria LaTeX | ✅ Completado | Capítulos `02_modelado.tex` y `03_guiado_control.tex` redactados. |
+| Memoria LaTeX | ✅ Completado | Estructura UNE 157001 completa: Portadas, Resumen, Memoria (Objeto→Resultados), Anexos, Planos, Pliego, Presupuesto. 76 páginas compiladas. |
+
+---
+
+## 5. Arquitectura del Proyecto LaTeX (versionAntigravity)
+
+Para mantener una estructura profesional, el proyecto se divide en:
+* `config/`: Configuración, paquetes (`preambulo.tex`).
+* `frontmatter/`: Portadas, dedicatorias, agradecimientos, resúmenes.
+* `memoria/`: Documentos formales y directos (Objeto, Alcance, Antecedentes, Normas+Bibliografía, Definiciones, Requisitos, Análisis de Soluciones, Resultados, Planificación).
+* `anexos/`: Desarrollo técnico profundo (Modelado, Controladores, Código). Aquí se aloja la teoría de TFG/TFM.
+* `planos/`: Plano del Céfiro (pendiente de insertar PDF).
+* `pliego/` y `presupuesto/`: Documentos obligatorios del proyecto de ingeniería.

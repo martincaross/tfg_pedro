@@ -1,0 +1,57 @@
+\chapter{Análisis de soluciones}
+\label{ch:analisis}
+
+Este capítulo describe el proceso de selección y justificación de las soluciones adoptadas en el proyecto. El problema de interceptación cinética plantea tres grandes decisiones de diseño: la plataforma interceptora, la ley de guiado y el método de estimación del estado del objetivo.
+
+\section{Especificaciones del Dron Objetivo: el Céfiro}
+
+El punto de partida para el diseño del sistema es el conocimiento preciso del objetivo a interceptar. El Céfiro es un UAV de ala fija diseñado por la Universidad de Sevilla \cite{Cefiro}, con las siguientes características principales:
+
+\begin{itemize}
+    \item \textbf{Masa:} $m_c = 23$ kg
+    \item \textbf{Envergadura:} 3.55 m
+    \item \textbf{Velocidad de crucero:} $V_{crucero} \approx 20$ m/s
+    \item \textbf{Tensor de inercia} (ejes cuerpo, en kg$\cdot$m$^2$):
+    \begin{equation}
+        \mathbf{I}_c = \begin{bmatrix} 2.496 & 0 & -0.373 \\ 0 & 4.451 & 0 \\ -0.373 & 0 & 6.509 \end{bmatrix}
+    \end{equation}
+    \item \textbf{Navegación:} Waypoints pre-programados a altitud constante.
+\end{itemize}
+
+Estas especificaciones determinan el requisito mínimo de velocidad y maniobrabilidad que debe satisfacer el cuadricóptero interceptor.
+
+\section{Selección de la Plataforma Interceptora}
+
+El dron interceptor debe cumplir los siguientes criterios cinemáticos frente al Céfiro:
+\begin{itemize}
+    \item Velocidad de traslación horizontal superior a $V_{crucero}$ del objetivo (al menos 22--25 m/s a potencia máxima).
+    \item Empuje total suficiente para elevar $m_{base} + m_{carga}$ con margen de maniobra.
+    \item Capacidad de operar de forma sostenida al 85--90\% del empuje máximo sin sobrecalentar los ESC.
+\end{itemize}
+
+Los parámetros del cuadricóptero seleccionado (validados previamente en simulación por trabajos previos del grupo \cite{GilMATLAB, Murillo2020}) se recogen en el capítulo de Requisitos de Diseño. La inclusión de la carga $m_{carga}$ se trata como un parámetro configurable que incrementa la masa total y degrada la aceleración máxima disponible; se analiza su impacto en el capítulo de Resultados.
+
+\section{Selección de la Ley de Guiado}
+
+Se estudian tres alternativas de leyes de guiado para el problema de intercepción:
+
+\begin{enumerate}
+    \item \textbf{Pure Pursuit (PP):} El interceptor apunta siempre directamente al objetivo. Sencilla de implementar pero ineficiente en velocidad: requiere que el interceptor sea significativamente más rápido que el objetivo, y genera trayectorias curvas de alto consumo energético.
+
+    \item \textbf{Navegación Proporcional (PN):} Genera aceleraciones proporcionales a la tasa de rotación de la línea de visión $\dot{\lambda}$. Garantiza la colisión con esfuerzo mínimo bajo hipótesis de movimiento rectilíneo del objetivo. Es la ley más utilizada en interceptación de misiles y guiado de UAV \cite{Shneydor1998, Gavilan2012, Zarchan2012}.
+
+    \item \textbf{Navegación Proporcional Aumentada (APN):} Variante de la PN que incorpora la aceleración del objetivo en el término de comando, lo que mejora el rendimiento ante maniobras evasivas del Céfiro a costa de una mayor complejidad de estimación.
+\end{enumerate}
+
+\textbf{Decisión adoptada:} Se implementa la PN clásica como solución principal por su robustez y su baja carga computacional. Se deja la APN como extensión para análisis comparativo en trabajos futuros.
+
+\section{Selección del Estimador de Estado}
+
+El radar proporciona medidas de posición ruidosas cada $T_s = 0.1$ s. Para alimentar la ley de guiado se necesita una estimación de la posición y velocidad del objetivo. Se comparan dos opciones:
+
+\begin{enumerate}
+    \item \textbf{Estimador Alpha-Beta ($\alpha$-$\beta$):} Filtro de seguimiento discreto de baja complejidad que estima posición y velocidad con dos parámetros de ajuste. Eficiente computacionalmente y suficiente para objetivos con movimiento casi lineal como el Céfiro en crucero \cite{AlphaBeta}.
+    \item \textbf{Filtro de Kalman Extendido (EKF):} Estimador óptimo para sistemas no lineales. Mayor complejidad de diseño y ajuste, aunque aporta métricas de incertidumbre. Justificado en escenarios con maniobras bruscas del objetivo.
+\end{enumerate}
+
+\textbf{Decisión adoptada:} Se emplea el estimador Alpha-Beta como solución principal dado que el perfil de vuelo del Céfiro es de movimiento rectilíneo casi constante. El EKF se deja como extensión futura.

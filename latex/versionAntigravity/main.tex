@@ -1,0 +1,144 @@
+\documentclass[12pt,a4paper,openany,twoside]{report}
+
+\input{config/preambulo.tex}
+
+\begin{document}
+
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\listtablename}{Índice de tablas}
+\renewcommand{\partname}{Documento}
+\renewcommand{\appendixname}{Anexo}
+
+%=================================================
+% FRONTMATTER (Portadas y resúmenes)
+%=================================================
+\input{frontmatter/1_portadas}
+\input{frontmatter/2_dedicatoria}
+
+\cleardoublepage
+\chapter*{Agradecimientos}
+\addcontentsline{toc}{chapter}{Agradecimientos}
+\input{frontmatter/3_agradecimientos}
+
+\cleardoublepage
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\input{frontmatter/4_resumen}
+
+\newpage
+\cleardoublepage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{frontmatter/5_abstract}
+
+%=================================================
+% ÍNDICE GENERAL (Documento I)
+%=================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\part{Índice}
+\cleardoublepage
+
+% CORRECCIÓN 3 y 9: tocbibind ya añade \tableofcontents al TOC automáticamente.
+% NO usar \addcontentsline manual. Solo llamar al comando.
+\phantomsection
+\tableofcontents
+\cleardoublepage
+
+\listoffigures
+\cleardoublepage
+\listoftables
+\cleardoublepage
+
+%=================================================
+% MEMORIA (Documento II)
+%=================================================
+\part{Memoria}
+\cleardoublepage
+
+% Índice local de la Memoria — sintaxis correcta de etoc
+\renewcommand\contentsname{Índice de la memoria}
+\etocsettocstyle{}{}  % Sin cabeceras adicionales de etoc
+\localtableofcontents
+\addcontentsline{toc}{chapter}{Índice de la memoria}
+\clearpage\hbox{}\thispagestyle{empty}\newpage
+\cleardoublepage
+
+% Restablecer el nombre del índice global para evitar conflictos
+\renewcommand\contentsname{Índice general}
+
+\input{memoria/1_objeto}
+\cleardoublepage
+
+\input{memoria/2_alcance}
+\cleardoublepage
+
+\input{memoria/3_antecedentes}
+\cleardoublepage
+
+\input{memoria/4_normas}
+\cleardoublepage
+
+\input{memoria/5_definiciones}
+\cleardoublepage
+
+\input{memoria/4_requisitos}
+\cleardoublepage
+
+\input{memoria/6_analisis_soluciones}
+\cleardoublepage
+
+\input{memoria/7_resultados}
+\cleardoublepage
+
+\input{memoria/5_planificacion}
+\cleardoublepage
+
+%=================================================
+% ANEXOS (Documento III)
+%=================================================
+\part{Anexos}
+\cleardoublepage
+\appendix
+
+\renewcommand\contentsname{Índice de Anexos}
+\localtableofcontents
+\addcontentsline{toc}{chapter}{Índice de Anexos}
+\cleardoublepage
+
+\renewcommand\contentsname{Índice general} % Restaurar por si acaso
+
+\input{anexos/1_modelado_dinamico}
+\cleardoublepage
+
+\input{anexos/2_guiado_y_control}
+\cleardoublepage
+
+\numberwithin{figure}{part}
+\numberwithin{table}{part}
+
+%=================================================
+% PLANOS (Documento IV)
+%=================================================
+\cleardoublepage
+\part{Planos}
+\cleardoublepage
+\input{planos/planos}
+
+%=================================================
+% PLIEGO DE CONDICIONES (Documento V)
+%=================================================
+\cleardoublepage
+\part{Pliego de condiciones}
+\cleardoublepage
+\input{pliego/pliego_condiciones}
+
+%=================================================
+% PRESUPUESTO (Documento VI)
+%=================================================
+\cleardoublepage
+\part{Presupuesto}
+\cleardoublepage
+\input{presupuesto/presupuesto}
+
+\end{document}
