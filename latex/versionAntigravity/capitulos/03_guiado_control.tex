@@ -1,0 +1,29 @@
+\chapter{Guiado y Control}
+\label{ch:guiado_control}
+
+Este capítulo detalla las estrategias de control empleadas para asegurar que el cuadricóptero alcance e intercepte con éxito al dron objetivo de ala fija.
+
+\section{Ley de Guiado: Navegación Proporcional}
+\label{sec:navegacion_proporcional}
+
+La Navegación Proporcional (PN) es una ley de guiado clásica que genera aceleraciones comandadas perpendiculares a la Línea de Vista (LOS, \textit{Line of Sight}). El objetivo principal de la PN es anular la velocidad de rotación de la LOS, garantizando una trayectoria de colisión.
+
+Se define el vector relativo de posición $\mathbf{R} = \mathbf{p}_c - \mathbf{p}_q$ y la velocidad de cierre $V_c = -\dot{\mathbf{R}} \cdot \frac{\mathbf{R}}{\|\mathbf{R}\|}$. 
+La velocidad angular de rotación de la LOS, $\bm{\Omega}$, se calcula como:
+\begin{equation}
+    \bm{\Omega} = \frac{\mathbf{R} \times \mathbf{v}_{rel}}{\|\mathbf{R}\|^2}
+\end{equation}
+
+La aceleración comandada para el interceptor, $\mathbf{a}_c$, está dada por:
+\begin{equation}
+    \mathbf{a}_c = N V_c \left( \bm{\Omega} \times \frac{\mathbf{R}}{\|\mathbf{R}\|} \right)
+\end{equation}
+donde $N$ es la constante de navegación (típicamente $N \in [3, 5]$).
+
+\section{Arquitectura de Control del Multirrotor}
+\label{sec:control_cascada}
+
+Para que el dron interceptor ejecute la aceleración comandada $\mathbf{a}_c$, se emplea un esquema de control en cascada clásico.
+El controlador de posición exterior procesa el error de seguimiento y genera referencias de actitud (ángulos de Euler de referencia: $\phi_{ref}, \theta_{ref}$) y un comando de empuje ($T$).
+
+A continuación, el controlador de actitud interno (más rápido) procesa el error entre la orientación actual y la de referencia para generar los pares de control $\bm{\tau}$ requeridos por los actuadores. Este esquema en cascada garantiza la estabilidad incluso con variaciones dinámicas de la carga $m_{carga}$ y la acción perturbadora del modelo de viento.

@@ -1,0 +1,54 @@
+\chapter{Modelado del Sistema}
+\label{ch:modelado}
+
+Este capítulo presenta las ecuaciones fundamentales que rigen el comportamiento dinámico de ambas aeronaves y del sistema de radar, constituyendo la base del entorno de simulación.
+
+\section{Dinámica del Dron Interceptor (Multirrotor)}
+\label{sec:mod_multirrotor}
+
+El cuadricóptero se modela como un sólido rígido con seis grados de libertad (6-DOF). Las ecuaciones de Newton-Euler describen su movimiento. La masa total $m$ del vehículo se define como la suma de la masa base y la masa de la carga explosiva $m_{carga}$:
+\begin{equation}
+    m = m_{base} + m_{carga}
+\end{equation}
+
+Las ecuaciones de traslación en el sistema inercial (Tierra) se expresan como:
+\begin{equation}
+    m \ddot{\mathbf{p}} = \mathbf{R} \mathbf{T}_B - m \mathbf{g} + \mathbf{F}_{drag}
+\end{equation}
+donde $\mathbf{p} = [x, y, z]^T$ es la posición, $\mathbf{R}$ es la matriz de rotación del sistema cuerpo (Body) al sistema inercial, $\mathbf{T}_B$ es el vector de empuje generado por los rotores en el eje Z del sistema cuerpo, y $\mathbf{F}_{drag}$ engloba las fuerzas de resistencia aerodinámica que dependen del viento.
+
+La dinámica rotacional se rige por:
+\begin{equation}
+    \mathbf{I} \dot{\bm{\omega}} + \bm{\omega} \times (\mathbf{I} \bm{\omega}) = \bm{\tau} + \mathbf{M}_{viento}
+\end{equation}
+donde $\mathbf{I}$ es el tensor de inercia, $\bm{\omega} = [p, q, r]^T$ es el vector de velocidades angulares, $\bm{\tau}$ es el vector de pares de control aplicados por los motores y $\mathbf{M}_{viento}$ son los momentos inducidos por el viento.
+
+\section{Dinámica del Dron Objetivo (Ala Fija Céfiro)}
+\label{sec:mod_alafija}
+
+El dron Céfiro se modela asumiendo masa constante $m_c = 23$ kg. La dinámica rotacional en ejes cuerpo se define como:
+\begin{equation}
+    \dot{\bm{\omega}} = \mathbf{I}_c^{-1} \left( \mathbf{M}_{aero} + \mathbf{M}_{viento} - \bm{\omega} \times (\mathbf{I}_c \bm{\omega}) \right)
+\end{equation}
+El tensor de inercia $\mathbf{I}_c$ extraído de los ensayos de vuelo se expresa como:
+\begin{equation}
+    \mathbf{I}_c = \begin{bmatrix} 2.496 & 0 & -0.373 \\ 0 & 4.451 & 0 \\ -0.373 & 0 & 6.509 \end{bmatrix} \text{kg} \cdot \text{m}^2
+\end{equation}
+
+\section{Modelo Estocástico de Medida (Radar)}
+\label{sec:mod_radar}
+
+La estimación de la posición del objetivo se realiza mediante un radar de tierra. Las medidas sufren de ruido blanco gaussiano y se obtienen de forma discreta con un retenedor de orden cero (ZOH) a una frecuencia $f_{radar} = 10$ Hz. El modelo de medida es:
+\begin{equation}
+    \tilde{\mathbf{p}}_c[k] = \mathbf{p}_c(k T_s) + \mathbf{v}[k]
+\end{equation}
+donde $T_s = 0.1$ s, y $\mathbf{v} \sim \mathcal{N}(0, \mathbf{R}_{radar})$. La covarianza del ruido se asume diagonal.
+
+\section{Modelo de Viento Común}
+\label{sec:mod_viento}
+
+Se implementa un modelo estocástico de perturbaciones aerodinámicas que afecta a ambas aeronaves. La velocidad del viento $\mathbf{V}_{viento}$ tiene una componente continua $\mathbf{V}_{const}$ y una componente racheada aleatoria simulada como ruido:
+\begin{equation}
+    \mathbf{V}_{viento} = \mathbf{V}_{const} + A_{gust} \cdot \mathbf{w}
+\end{equation}
+donde $\mathbf{w}$ es ruido blanco unitario y $A_{gust}$ define la intensidad de las ráfagas.
