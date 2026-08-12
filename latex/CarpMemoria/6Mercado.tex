@@ -1,0 +1,55 @@
+En esta sección se busca identificar un dron que cumpla con los parámetros y requisitos requeridos. El objetivo es encontrar un dron que tenga una configuración equilibrada y precisa en términos de potencia, empuje y pesos. Además, se busca obtener una inercia calculada con alta precisión. Es importante que los parámetros como $C_{l_{\alpha}}$, $b$ y $K_\tau$ se ajusten lo más cercanamente posible a los valores reales. Esto asegurará que el dron tenga un comportamiento estable y cumpla con las especificaciones deseadas. Aunque posteriormente $b$ y $K_\tau$ serán sustituidas por un parámetro que relacione empuje y torque. Pero servirán para comprobar que cumple con el requisito de empuje y torque. En \cite{Kami}, se expone un documento acerca de esto. \\%c
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://manoa.hawaii.edu/actuas/wp-content/uploads/2019/05/The-Effects-of-Physical-Parameters-on-Quadcopter-UAVs-1.pdf
+
+Se pretende buscar un cuadricóptero, preferiblemente de tamaño similar a un dron tipo fotográfico, que cumpla con ciertas características específicas. Se desea que el cuadricóptero presente simetría en los planos $XY$ y $YZ$, así como en el eje $Z$. Se requiere que tenga una masa puntual central y se busca obtener información detallada sobre las dimensiones de los brazos, la inercia, el peso total y el peso de los rotores. Además, se necesitan conocer las características de las palas, como el número de palas, la cuerda, el ángulo de paso fijo, el coeficiente de sustentación ($C_{l_{\alpha}}$), el coeficiente de resistencia ($C_{d_{0}}$) y el radio de la hélice. Todo esto contribuirá a obtener una descripción completa de los parámetros del cuadricóptero.\\%c
+
+La obtención precisa de estos parámetros permitirá tener un mejor conocimiento de las características del cuadricóptero y garantizar un análisis más riguroso de su comportamiento y desempeño en las simulaciones.\\%c
+
+Ante la complejidad de encontrar un cuadricóptero real que satisfaga todas y cada una de las especificaciones y que se vez aporte todos los parámetros necesarios para la simulación, se propone el uso de un dron teórico cuyos parámetros se ajustan a los requisitos. Este pertenece a un documento de la Universidad de Sevilla \cite{huelva}. A continuación se muestran los parámetros obtenidos: 
+%documento del trabajo de huelva de RAR
+
+%\begin{equation}
+%I = 
+%\begin{bmatrix}
+%0.0037 & 0 & 0 \\
+%0 & 0.0037 &  0 \\
+%0 & 0 & 0.0075
+%\end{bmatrix}
+%\end{equation}
+
+\begin{itemize}
+    \item $m = 0.66$ kg  
+    \item $I_{xx}$ = 0.0037 kg$\cdot$m$^2$
+    \item $I_{yy}$ = 0.0037 kg$\cdot$m$^2$
+    \item $I_{zz}$ = 0.0075 kg$\cdot$m$^2$
+    \item $L$ = 0.180 m
+    \item $b$ = 2
+    \item $R = 0.1$ m
+    \item $c = 0.01$ m
+    \item $C_{l_{\alpha}}$ = 5.73 rad$^{-1}$
+    \item $C_{d_{0}}$ = 0.01
+    \item $\theta_0$ = 14\textdegree
+    \item $f$ = 0.08 m$^2$
+    \item $\Omega_{max}$ = 9500 RPM
+    \item $\Omega_{min}$ = 350 RPM
+\end{itemize}
+
+
+
+
+
+%Actualización
+%Hay que buscar un dron que cumpla unos requisitos de empuje y torque buenos básicamente
+
+%modelo de Manuel
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://idus.us.es/bitstream/handle/11441/15832/D_T.PROV50.pdf?sequence=1&isAllowed=y
+
+
+
+
+%Básicamente vamos a poner que lo hemos cogido de un documento y que este es privado y no se puede ver y punto. o algo así. o pongo que es de la practica de manuel y que los valores estan comprobados. Y que efectivamente se han podido llevar a cabo las simulaciones como se ve en implementación y que supera el hovering y sube sin problema.
+
+
+
+%Este el pdf donde dice qué drones son válidos por peso-hélice-motor ¿Donde lo pongo?
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://manoa.hawaii.edu/actuas/wp-content/uploads/2019/05/The-Effects-of-Physical-Parameters-on-Quadcopter-UAVs-1.pdf

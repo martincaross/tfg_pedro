@@ -1,0 +1,91 @@
+\newpage
+\section{Trayectorias}
+
+En esta sección se presentarán los resultados obtenidos a través de la implementación de todos los componentes de la herramienta desarrollada. El enfoque principal será generar y simular una trayectoria específica que recorra la parte superior de la Escuela Superior de Ingeniería (ESI), con el propósito de realizar un reconocimiento estructural.\\
+
+%Para lograr este objetivo, se utilizará el software de ENAIRE, el cual permitirá definir una trayectoria precisa y detallada que cubra la zona deseada de la ESI.\\
+
+%Una vez definida la trayectoria con el software de ENAIRE, se procederá a simularla utilizando la herramienta desarrollada. Esta simulación permitirá visualizar y evaluar el recorrido del cuadricóptero a lo largo de la trayectoria definida, teniendo en cuenta la dinámica del vuelo y el control de los movimientos.\\
+
+Durante la simulación se recopilarán datos relevantes, como la altitud, la velocidad, la orientación y la posición del cuadricóptero en cada punto de la trayectoria. Estos datos se utilizarán para analizar el desempeño del sistema, la estabilidad del vuelo y la precisión en la ejecución de la trayectoria planificada.\\
+
+La generación de la trayectoria específica y su posterior simulación proporcionarán resultados concretos que permitirán evaluar la eficacia de la herramienta desarrollada. Se podrán realizar comparaciones entre la trayectoria planificada y la trayectoria simulada, identificando posibles desviaciones.\\
+
+Para el cálculo de la trayectoria se ha usado el software UgCS \cite{UgCS}. Simplemente se han definido los waypoints y se ha medido cada distancia con el software para hacer la simulación. En la Figura \ref{Figure:tej} se muestra la misión diseñada en el software, donde se observa claramente desde donde comienza la operación y donde acaba. Las distancias recopiladas se muestran en la Tabla \ref{tab:dist}:\\ %web de UgCS
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Trayectoria/ESIug.png}
+    \caption{Trayectoria en UgCS sobre el tejado de la ESI}
+    \label{Figure:tej}
+\end{figure}
+
+\begin{table}[H]
+\setlength{\arrayrulewidth}{0.3mm}
+\renewcommand{\arraystretch}{1.5}
+\begin{center}
+\begin{tabular}{| l  c | }
+\hline
+Distancia del waypoint 1 al waypoint 2 & 100 m\\ \hline
+Distancia del waypoint 2 al waypoint 3 & 40 m \\ \hline
+Distancia del waypoint 3 al waypoint 4 & 100 m \\ \hline
+Distancia del waypoint 4 al waypoint 5 & 40 m\\ \hline
+Distancia del waypoint 5 al waypoint 6 & 100 m  \\ \hline
+Distancia del waypoint 6 al waypoint 7 & 20 m  \\ \hline
+Distancia del waypoint 7 al waypoint 8 & 140 m  \\ \hline
+Distancia del waypoint 8 al waypoint 9 & 100 m  \\ \hline
+Distancia del waypoint 9 al waypoint 10 & 20 m  \\ \hline
+Distancia del waypoint 10 al waypoint 11 & 80 m  \\ \hline
+Distancia del waypoint 11 al waypoint 12 & 20 m  \\ \hline
+Distancia del waypoint 12 al waypoint 13 (waypoint 1) & 80 m  \\ \hline
+\end{tabular}
+\caption{Longitud entre cada waypoint}
+\label{tab:dist}
+\end{center}
+\end{table}
+
+En cambio, para la altura no se tiene un valor determinado, pues con esta aplicación no se ha llegado a hacer un modelo topográfico. Aun así, como la misión se pretende que comience desde el mismo techo, se supone una altura de 5 metros, más que suficiente para tener una resolución decente con un dron de pequeño tamaño.\\
+
+El vuelo de reconocimiento suele hacerse a una velocidad lenta, por lo que se ha estimado en 1 m/s. De esta manera se asegura que el vídeo o las fotos tengan una calidad muy decente.\\
+
+En cuanto a la simulación, se genera el script con los valores de referencia de la trayectoria de cada segmento. De forma que conociendo la velocidad a la que se desplaza el cuadricóptero y la distancia que va a recorrer en cada segmento, se puede determinar el tiempo total que tardaría en recorrer la trayectoria. El código se muestra en el Anexo \ref{Anexo.codigos}.\\
+
+En cuanto a los resultados, se pueden sacar algunas conclusiones. En primer lugar, en la Figura \ref{Figure:trsa}, se muestra la trayectoria en 3D. En naranja, los valores de referencia, en azul, la trayectoria desarrollada por el dron. Se puede observar como este se ajusta de forma decente a la misma, pero presenta ciertas desviaciones. Esto se debe a que, como se mencionó anteriormente, al tener más de un PID en el control estos crean conflictos entre sí y generan ciertas desviaciones.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Trayectoria/4.png}
+    \caption{Resultado de la posición de la trayectoria definida}
+    \label{Figure:trsa}
+\end{figure}
+
+Otro aspecto a mencionar serían los ángulos de Euler, mostrados en la Figura \ref{Figure:eutra}. Aquí se pueden ver como en cada cambio de segmento se realizan los giros, y como el Yaw se mantiene prácticamente a cero durante toda la simulación.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Trayectoria/2.png}
+    \caption{Resultado de los ángulos de Euler de la trayectoria definida}
+    \label{Figure:eutra}
+\end{figure}
+
+Finalmente se presta atención al empuje, en la Figura \ref{Figure:empj}, donde puede observarse como se incrementa cuando efectúa la subida, mientras que durante todo el recorrido permanece entre unos límites más bajos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Trayectoria/3.png}
+    \caption{Resultado del empuje de la trayectoria definida}
+    \label{Figure:empj}
+\end{figure}
+
+
+
+
+
+%En el bloque de trayectorias podría dejarlo como está, con tiempos y velocidad. Pero en este apartado, Trayectorias, podría intentar hacer el persistent para la simulacion de la ESI.
+
+%Aquí yo extendería sobre todo el módulo de trayectorias, que lo considero bastante importante. Si no podría hacer un anexo sobre esto.\\
+
+%Mirar seriamente si me merece la pena implementar la variable "persistent" en el código.\\
+
+%El vuelo de reconimiento suele ser bastante lento.
+

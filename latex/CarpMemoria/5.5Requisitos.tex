@@ -1,0 +1,154 @@
+%Requisitos de la herramienta:
+
+%6. Diseñada en MATLAB/Simulink
+%1. Básicamente poner que el software debe ser claro y preciso. Facil de usar. Que se distingan los modulos
+%2. Coste computacional bajo para la placa base
+%3. Que sea adaptable a más rotores
+%4. Que los parámtetros se puedan variar, así como los controladores
+%5. Que su misión de diseño sea principalmente para vuelos cortos, de no mas de 20 minutos (dron eléctrico, masa fija). Pero que pueda que tenga la Posibilidad de hacer distintas trayectorias.
+%7. Diseñado para un dron simetrico y balanceado
+%8. Que contemple la fuerza de resistencia
+%9 Desarrollado con Euler, pues no hacen falta cuateriones al definirse para baja maniobrabilidad (no loops, no indeterminaciones) La aeronave no necesita una gran maniobrabilidad, al destinarse para fotografía, y no para carreras donde haya que hacer maniobras difíciles (combinar con controladores, limites de los ángulos de euler, y que la herramienta se puede hacer con cuateriones pero mejor con euler).
+%10. Que aplique las ecuaciones de BET y Momentum (anexos), ecuaciones reales.
+%11. Dimensiones para ser transportado
+%12. Pesos para ser manejado. Peso inferior a 2 kg
+%13. Capaz de hacer hovering y subir con al menos un 10%, calcular en mercado la aceleracion y velocidad máxima. Lo más importante es la relación peso-motor-hélice
+%14. Que tenga unos limites de Roll, Pitch, Yaw
+%15. Que los controladores hagan que llegue a su valor de referencia en un tiempo decente.
+%16. Que la fuerza en el avance no sea mayor al 60% del empuje y que el dron siempre sea capaz de mantener el hovering o la altura de referencia
+%17. Que el dron sea capaz de llevar una carga de pago (solo tendría que adaptarse los controladores)
+%18 Que pueda avanzar a una velocidad mínima de 1 m/s
+%19. Que pueda llegar a una velocidad máxima de 19 m/s (calcular, sí llega)
+%20. Que la hélice sea de paso fijo mejor (para mayor versatilidad a la hora de encontrar hélices y rotores en el mercado). Pero que pueda adaptarse a paso variable.
+%21 Que sea simétrico en el plano xz y plano yz y en respecto del eje z. Y que este balanceado para las inercias, masa puntual y centro de gravedad facil
+%22 Visualización gráfica de los resultados.
+
+
+%Requisitos del dron segun que
+
+En cuanto a los requisitos de diseño de la herramienta informática para la simulación de trayectorias del cuadricóptero la Escuela Superior de Ingeniería requiere de ciertas características de diseño, que son:
+
+\begin{itemize}
+    \item \textbf{Diseñada en MATLAB/Simulink:} La herramienta se desarrollará utilizando el entorno de programación MATLAB/Simulink, lo que permitirá aprovechar las capacidades y funcionalidades de este entorno para el diseño y simulación de sistemas dinámicos.
+    \item \textbf{Claridad y precisión:} La interfaz de la herramienta debe ser clara y precisa, lo que facilitará su uso y comprensión por parte de los estudiantes. Los diferentes módulos de la herramienta deben estar bien definidos y distinguibles, para una navegación intuitiva.
+    \item \textbf{Bajo costo computacional:} La herramienta debe ser eficiente en términos de recursos computacionales, especialmente en la ejecución de algoritmos en la placa base del dron. Esto garantizará un rendimiento óptimo y una respuesta en tiempo real.
+    \item \textbf{Visualización gráfica de los resultados:} La herramienta debe proporcionar una visualización gráfica clara y comprensible de los resultados de la simulación, como la trayectoria del cuadricóptero, velocidades, ángulos de Euler, su comportamiento y otros aspectos relevantes.
+    \item \textbf{Aplicación de ecuaciones reales:} La herramienta utilizará las ecuaciones de tracción y potencia obtenidas de la teoría del momento y el elemento pala, que son ecuaciones físicas reales que describen el comportamiento de la hélice.
+    \item \textbf{Ángulos de Euler:} La herramienta se desarrollará utilizando los ángulos de Euler en lugar de cuaterniones, ya que se busca una mayor facilidad de implementación y cálculo. Esto es adecuado para aplicaciones de baja maniobrabilidad, como la fotografía aérea, donde no se requieren maniobras complejas y no se llega a las indeterminaciones en determinados ángulos.
+    \item \textbf{Límites de Roll, Pitch y Yaw:} La herramienta debe permitir establecer límites para los ángulos de Roll, Pitch y Yaw, asegurando que el cuadricóptero opere dentro de rangos seguros y establecidos.
+    \item \textbf{Adaptabilidad:} La herramienta debe ser flexible y capaz de adaptarse a diferentes configuraciones de rotores, permitiendo explorar y simular distintos diseños de drones con un número variable de rotores.
+    \item \textbf{Variación de parámetros y controladores:} Se debe permitir modificar y ajustar los parámetros de diseño de la aeronave, así como los controladores utilizados, para adaptarse a diferentes escenarios y requerimientos específicos.
+    \item \textbf{Controladores:} Los controladores utilizados en la herramienta deben garantizar que el cuadricóptero alcance su valor de referencia en un tiempo razonable, proporcionando un rendimiento óptimo y una respuesta rápida.
+    \item \textbf{Simetría y balance:} El cuadricóptero implementado debe ser simétrico en los planos $XZ$ y $YZ$, así como en relación al eje $Z$. Además, se debe garantizar un balance adecuado en las inercias, considerando una masa puntual y un centro de gravedad en el centrado.
+    \item \textbf{Dimensiones y peso:} El diseño del cuadricóptero debe tener en cuenta dimensiones y pesos que permitan su transporte y manipulación de manera conveniente, teniendo en cuenta las restricciones de tamaño y peso de la herramienta. Así como para cumplir con las restricciones de la AESA \cite{Go}. 
+    %https://aerocamaras.es/clases-de-drones-segun-la-nueva-normativa-europea/#drones-clase-c0
+    \item \textbf{Capacidad de carga útil:} La herramienta debe permitir la simulación de un cuadricóptero con capacidad para llevar una carga útil adicional. Se deben considerar ajustes en los controladores correspondientes para adaptarse a esta carga adicional.
+    \item \textbf{Peso:} El cuadricóptero diseñado a través de la herramienta debe tener un peso máximo de 900 g, considerando restricciones y regulaciones de la AESA para un dron de clase C1.
+    \item \textbf{Velocidad máxima:} Se debe evaluar si el cuadricóptero es capaz de alcanzar una velocidad máxima de 19 m/s, considerando las características de diseño y las limitaciones físicas del dron, así como las limitaciones de la AESA para un dron de clase C1.
+    \item \textbf{Velocidad mínima:} El cuadricóptero diseñado debe ser capaz de avanzar a una velocidad mínima de 1 m/s, permitiendo la simulación de trayectorias de vuelo con diferentes velocidades de avance.
+    \item \textbf{Autonomía:} La herramienta está destinada principalmente a vuelos de corta duración, con un límite de tiempo de unos 20 minutos. Sin embargo, también debe ser capaz de simular y generar trayectorias de vuelo variadas, proporcionando versatilidad en la aplicación de la herramienta.
+    \item \textbf{Hélices de paso fijo:} La herramienta se diseñará considerando la utilización de hélices de paso fijo, lo que proporciona una mayor versatilidad a la hora de encontrar hélices y rotores en el mercado. No obstante, se debe permitir la adaptación a hélices de paso variable si es necesario.
+    \item \textbf{Capacidad de hovering y subida:} El cuadricóptero debe ser capaz de realizar hovering (mantenerse en posición) y subir con  cierto margen. Se debe calcular la aceleración y velocidad máximas del cuadricóptero, teniendo en cuenta la relación entre el peso, los motores y las hélices.
+    \item \textbf{Limitación de fuerza de avance:} La fuerza de avance aplicada al cuadricóptero no debe superar el 60\% del empuje en el eje Z, asegurando que el dron pueda mantener el hovering o la altura de referencia sin problema.
+    \item \textbf{Fuerza de resistencia:} La herramienta debe tomar en cuenta la fuerza de resistencia o arrastre experimentada por el cuadricóptero durante el vuelo, para obtener resultados más precisos y realistas en la simulación.    
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%5Esto ya sería en mercado creo yo
+
+%Las dimensiones del cuadricóptero serán aquellas que permitan su manejo óptimo por un operario. Además, se dispondrá de suficiente espacio libre en el lugar donde se instalen los equipos para trabajar y realizar las labores de mantenimiento de forma sencilla, rápida y cómoda.
+
+%También se requiere que la aeronave pueda ser transportada de forma fácil y segura. Lo ideal es que pueda ser transportada en un coche, y que idealmente pueda ser desmontada por piezas (de aquí que luego se pueda hacer variación de parámetros.
+
+%Velocidad mínima y máxima (puedo calcularla con las ecuaciones). 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%Requisitos de software (de Antotnio)
+
+%El programa de optimización que es creado en este proyecto se basa en una serie de procesos iterativos implementados mediante bucles. Estos bucles, como se explica en el Anexo B, finalizan cuando un valor concreto presenta un error menor a una tolerancia impuesta.\\
+
+%A la hora de establecer esta tolerancia hay que tener en cuenta la mínima variación geométrica que se va a realizar mediante el código, el tiempo de cómputo y la tolerancia que viene impuesta por el propio software que se utilice.
+
+%El código está escrito de manera que el tiempo de cómputo total sea el mínimo. Para ello, en la mayoría de los bucles se han colocado una serie de condicionantes con los que se determina la diferencia que existe entre el valor obtenido y el esperado. Cuanto menor sea esta diferencia menor será la variación geométrica que experimentará el modelo del avión. Estos condicionantes no son infinitos, lo que significa que existe un límite inferior de variación geométrica, esto es lo que se entiende por la mínima variación geométrica comentada en el párrafo anterior.
+
+%Dichas tolerancias deben establecerse teniendo en cuenta que para la realización de este proyecto solo se cuenta con un ordenador portátil con un procesador de 4 núcleos.
+

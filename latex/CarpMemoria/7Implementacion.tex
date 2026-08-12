@@ -1,0 +1,336 @@
+%Podría poner aquí también las ecuaciones ideales y compararlas con las reales, que son las que vamos a usar. Podría poner también un anexo explicando como se saca prop = lo de b y k.\\
+
+%Ampliar mucho
+
+%Referenciar en Anexos: Controladores, Aerodinámica, Códigos (ir al grano)
+
+%En el de los controladores debería tener los apuntes, y buscar en alguna página como se hacen los controladores para xyz y rpy (manuel lo ha tenido que sacar de algun lado)
+
+%Es decir, poner el bloque de simulink y el resultado del controlador en implementación, y luego poner un anexo explicando un poquito la teoría (o referenciando).
+
+%Poner las validaciones
+
+Los resultados finales se dividen en cuatro partes: Implementación de la herramienta, trayectoria, variación de parámetros y trabajos futuros. 
+
+\section{Implementación de la herramienta}
+
+En esta sección se describirá detalladamente el proceso de creación del simulador para el cuadricóptero. El enfoque será partir desde lo más básico e ir agregando los módulos necesarios de forma progresiva, hasta llegar al punto en el que solo se requiera introducir los valores de referencia en los ejes $X$, $Y$ y $Z$.\\
+
+El primer paso será establecer los cimientos del simulador, definiendo los parámetros iniciales y creando la estructura básica que permita el funcionamiento del cuadricóptero. A medida que se avance, se irán incorporando los diferentes módulos, como el sistema de control, la simulación de la física del cuadricóptero, la retroalimentación de los sensores y la generación de trayectorias.\\
+
+Cada módulo se irá integrando de manera gradual, asegurándose de su correcto funcionamiento antes de pasar al siguiente. Se realizarán pruebas y ajustes para garantizar la precisión y la fidelidad del simulador, de manera que pueda reflejar de forma realista el comportamiento del cuadricóptero en diferentes escenarios.\\
+
+Los parámetros usados en las simulaciones serán los obtenidos del apartado Análisis de soluciones.
+
+\section{Módulo del cuadricóptero}
+
+El primer módulo a desarrollar es la dinámica del cuadricóptero. En la Figura \ref{Figure:dia}, de la referencia \cite{rar2}, se muestra el esquema general de este módulo, el cuál se irá explicando paso a paso durante este apartado.
+%pdf manuel
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Fotos/Esq_model.png}
+    \caption{Diagrama de bloques de la dinámica de un multirrotor}
+    \label{Figure:dia}
+\end{figure}
+%ref manuel
+
+Para comprender el proceso, se comienza por el final hasta llegar al principio. Por ello se comienza por la dinámica del sólido rígido. Tiene la denotación ''rígido'' porque no se va a considerar como un sólido deformable, lo que haría que aparecieran fuerzas descentradas, concepto que queda fuera del alcance de esta memoria. Básicamente, en este módulo se comienza desarrollando la dinámica del propio dron. Es decir, como actúa cuando al sistema le entran unos valores de rotación de las hélices de referencia.\\
+
+En la Figura \ref{Figure:A} se puede observar como es el sistema general implementado en Simulink. Las revoluciones de cada rotor entran con un bloque tipo Step, y se introducen al subsistema Cuadricoptero. Las salidas de este subsistema, como se puede observar, son la posición, velocidad, los ángulos de Euler (Roll, Pitch, Yaw), y la velocidad angular del cuadricóptero en cada instante.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Real/0.1.PNG}
+    \caption{Módulo Cuadricoptero}
+    \label{Figure:A}
+\end{figure}
+
+Dentro de este subsistema, Figura \ref{Figure:cua}, hay a su vez otro conjunto de subsistemas. Comenzando desde delante hacia atrás se comienza con la dinámica del sólido rígido, continuando con la generación de fuerzas y momentos, el modelo de propulsión y finalmente el controlador de los rotores.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/A1.1.PNG}
+    \caption{Subsistema del bloque Cuadricoptero}
+    \label{Figure:cua}
+\end{figure}
+
+En primer lugar, dentro del bloque del sólido rígido, Figura \ref{Figure:soli}, se observa el esquema general del mismo y como se relacionan las entradas y las salidas. Se observa como se tiene en cuenta la densidad realimentando la altura. Con el bloque Interpreted MATLAB Fcn, se llama a la función Dinamica, la cual puede observarse en el Anexo \ref{Anexo.codigos}. Dentro del código puede observarse como se relacionan todas las variables involucradas. Básicamente, haciendo uso de la masa, matriz de inercia y cambios de sistema de referencia con matrices de giro, se calculan todas las variables de salida. En el Anexo \ref{Anexo.aero} se desarrollan las bases físicas de este sistema.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/A1.2.PNG}
+    \caption{Subsistema de la dinámica del sólido rígido}
+    \label{Figure:soli}
+\end{figure}
+
+En el módulo de Generación de Fuerzas y Momentos se obtienen las fuerzas y momentos totales en el dron, simplemente haciendo un sumatorio de las fuerzas en los 4 rotores y los torques generados conociendo la longitud de cada brazo, Anexo \ref{Anexo.aero}. En el Anexo \ref{Anexo.codigos} se muestra el código, dentro del bloque de la Figura \ref{Figure:fm}.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Real/A1.3.PNG}
+    \caption{Subsistema Generación de Fuerzas y Momentos}
+    \label{Figure:fm}
+\end{figure}
+
+En el subsistema Modelo Propulsivo se calculan la tracción y potencia reales de cada rotor para obtener las fuerzas y torques en cada uno de ellos, Anexo \ref{Anexo.aero}. Para ello se deben de proporcionar unos parámetros fijos de la aeronave, como el ángulo fijo de la pala. Además, se introducen los ángulos de Euler para obtener la velocidad vertical (en ejes cuerpo) del dron, y realimentar la densidad para obtener un resultado más realista. En el Anexo \ref{Anexo.codigos} se muestra el código al que llama este módulo, y en la Figura \ref{Figure:propu} se muestra el bloque que llama a esta función.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/A1.4.PNG}
+    \caption{Subsistema del Modelo Propulsivo}
+    \label{Figure:propu}
+\end{figure}
+
+En el módulo de Control de Actuadores el objetivo es, en función de los valores de referencia de la rotación de cada pala, obtener un valor real aplicando un retraso de 0.04 segundos (Anexo \ref{Anexo.controlador}) respecto al valor de referencia y definir un valor de equilibrio para cada rotor de forma que el dron siempre posea la tracción mínima para mantenerse estático (peso compensado con tracción total). En la Figura \ref{Figure:actt} se muestra el interior de este bloque, el cual queda desarrollado en el Anexo \ref{Anexo.controlador}.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Fotos/Real/A1.5.PNG}
+    \caption{Subsistema del control de actuadores}
+    \label{Figure:actt}
+\end{figure}
+
+A la hora de realizar la comprobación del módulo completo, se debe tener en cuenta un concepto mencionando en el párrafo anterior, que se trata de que las fuerzas se compensen. Para ello cada hélice debe tener una velocidad de rotación idéntica a las demás para que el dron se mantenga estático. Es decir, que se compensen las fuerzas gravitatorias con las fuerzas de tracción de las 4 hélices. A la hora de proceder con la comprobación se da como valor de referencia el valor necesario para que el cuadricóptero se mantenga estático en vuelo. Ejecutando el código para los gráficos de la dinámica, Anexo \ref{Anexo.codigos}, se obtienen distintos resultados, pero los realmente necesarios para comprobar que la aeronave se ha mantenido estática son la posición 3D, Figura \ref{Figure:refd}, y los ángulos de Euler, Figura \ref{Figure:eu1}. Como se puede observar, el resultado es positivo.\\ %Antes debería poner los valores de W, para que sepan al menos cuales son los valores de entrada. valores de w de equilibrio. Y asi para todas las comprobaciones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/1dinamica.png}
+    \caption{Resultado de la posición del bloque Cuadricoptero}
+    \label{Figure:refd}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/2dinamica.png}
+    \caption{Resultado de los ángulos de Euler del bloque Cuadricoptero}
+    \label{Figure:eu1}
+\end{figure}
+
+
+\newpage
+\subsection{Módulo del Control FeedForward}%Se llama así porque luego sí que se le realimentan la velocidad y el RPY
+En este apartado se desarrolla uno de los módulos más importantes del simulador, el bloque Control FeedForward. Dicho bloque se introduce justo antes del Modulo del Cuadricóptero, y después de los valores de entrada, los cuales cambian a valores de referencia de Tracción, Roll, Pitch y Yaw. Aunque en primera instancia parece que este bloque no tiene realimentación, lo cierto es que posteriormente se añade para crear los controladores, de forma que se realimentan la velocidad y los ángulos de Euler. En la Figura \ref{Figure:cff} se observa la implementación de este módulo dentro de la herramienta.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/A1.PNG}
+    \caption{Vista general del Modulo Controll FF}
+    \label{Figure:cff}
+\end{figure}
+
+Dentro del bloque Control FF se encuentra el código ControlFF, cuyo bloque es el mostrado en la Figura \ref{Figure:subcff}, desarrollado en el Anexo \ref{Anexo.codigos}. En él entran los valores de referencia, y junto con los valores aerodinámicos de la pala (constantes) se calculan los valores de la matriz M, que mediante unas ecuaciones que tienen en cuenta los valores de referencia calcula la fuerza resultante de cada rotor. Con esta fuerza se calcula la velocidad de rotación necesaria de cada rotor y se introducen como referencia en el bloque Cuadricóptero. Todo queda desarrollado en el Anexo \ref{Anexo.aero}.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Real/A1.6.PNG}
+    \caption{Subsistema Controll FF}
+    \label{Figure:subcff}
+\end{figure}
+
+Para validar este nuevo módulo, se debe dar un valor a la tracción igual al peso, es decir, masa por gravedad. Para los ángulos de Euler se dará un valor de 0. De forma que, de nuevo, el cuadricóptero debería quedar estático.\\
+
+Como se puede comprobar en la Figura \ref{Figure:pos2} y en la Figura \ref{Figure:eu3}, los resultados son de nuevo positivos. No se contemplan otro tipo de comprobaciones porque no son necesarias, únicamente con mantenerlo estático es suficiente. Si se dieran otros valores, por ejemplo 90\textdegree \hspace{0.05mm} en el Yaw, se observaría como el cuadricóptero se descontrola en las demás variables al no estar controlada ninguna de ellas.\\ %Dar valores de referencia como dice Pablo
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/3A.png}
+    \caption{Resultado de la posición del bloque Control FF}
+    \label{Figure:pos2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/4A.png}
+    \caption{Resultado de los ángulos de Euler del bloque Control FF}
+    \label{Figure:eu3}
+\end{figure}
+
+\newpage
+\subsection{Módulo Estabilizador}
+
+%Aqui explico basicamente muy por encima el PID (hablar del error y la funcion de transferencia) y pongo los resultados.
+
+En esta nueva actualización del simulador se añade el bloque estabilizador de los ángulos de Euler, por lo que se realimentan dichos ángulos constantemente. Esto se realiza para llevar a cabo el control, que no es más que un PID. En la Figura [\ref{Figure:estab}] se puede ver el esquema general de este módulo.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/B1.1.PNG}
+    \caption{Vista general del bloque Estabilizador}
+    \label{Figure:estab}
+\end{figure}
+
+Para llevar a cabo el controlador, se proporcionan los ángulos de referencia y los ángulos en ese instante, y se devuelve el error, que entra en un controlador PID, desarrollado en el Anexo \ref{Anexo.controlador}. El Pitch y el Roll tienen la misma dinámica al ser simétricos, y al ser la inercia el doble en el eje Z, el controlador del Yaw simplemente se multiplica por 2, en la Figura \ref{Figure:subesta} se puede observar la implementación del bloque completo.\\%Explicar por que la inercia es el doble en el eje Z
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/B1.2.PNG}
+    \caption{Subsistema del Controlador Estabilizador}
+    \label{Figure:subesta}
+\end{figure}
+
+Para comprobar el funcionamiento, de nuevo el empuje vuelve a ser equivalente al peso, y los ángulos de Euler vuelven a ser cero. En la Figura \ref{Figure:esta1} se muestran los resultados de la posición, y en la Figura \ref{Figure:esta2} los de Euler.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/5B.png}
+    \caption{Resultado de la posición del bloque Estabilizador}
+    \label{Figure:esta1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Comprobaciones/6B.png}
+    \caption{Resultado de los ángulos de Euler del bloque Estabilizador}
+    \label{Figure:esta2}
+\end{figure}
+
+Una comprobación adicional para probar los controladores es darle un valor distinto a algún ángulo de Euler. Dándole un valor de 1 radián al Yaw, se puede observar en la Figura \ref{Figure:eyy} cómo el cuadricóptero se adapta al Yaw de referencia, y en la Figura \ref{Figure:11}, como varía algo la altura en Z al no estar controlada. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Comprobaciones/7B.png}
+    \caption{Resultado de los ángulos de Euler del bloque Estabilizador con Yaw = 1}
+    \label{Figure:eyy}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Comprobaciones/8B.png}
+    \caption{Resultado de la posición del bloque Estabilizador con Yaw = 1}
+    \label{Figure:11}
+\end{figure}
+
+\newpage
+\subsection{Módulo del Controlador en Z}
+
+En este apartado se incluye el controlador en Z, que tiene un procedimiento muy similar al de los ángulos. En este caso, la entrada del empuje cambia por una altura de referencia, que se da en ejes topocéntricos, es decir, que el punto de referencia es donde comienza la aeronave, siendo la altura 0 en el punto del contacto con el suelo. En la Figura \ref{Figure:contz} se muestra el esquema general de este nuevo sistema.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/C1.1.PNG}
+    \caption{Vista general del bloque Controlador en Z}
+    \label{Figure:contz}
+\end{figure}
+
+En cuanto al proceso de control, en primer lugar, se realimentan tanto la posición como los ángulos de Euler. El procedimiento es similar al control estabilizador, pues se da una entrada de referencia de la altura deseada junto con la altura en ese instante (que se mediría, por ejemplo, con un altímetro). La diferencia en este control es que la aeronave, indistintamente del movimiento, siempre debe quedarse a la altura de referencia, es por ello que se le suma un valor equivalente al peso. Finalmente entra en la función Fz, que simplemente calcula el empuje necesario para que, teniendo en cuenta la inclinación del cuadricóptero, este se mantenga estático, Anexo \ref{Anexo.controlador} . La implementación puede observarse en la Figura \ref{Figure:conttz}.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/C1.2.PNG}
+    \caption{Subsistema Controlador Z}
+    \label{Figure:conttz}
+\end{figure}
+
+Para la comprobación de este módulo se realiza la última del apartado anterior, debido a que el dron ahora sí debe mantenerse a la altura deseada. Se da un valor de referencia del Yaw pero ahora con un valor en Z de referencia. En la Figura \ref{Figure:poss} se observa como la Z ahora sí que se mantiene prácticamente constante al estar controlada, y en la Figura \ref{Figure:eeeu} como se adapta de nuevo al Yaw.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Comprobaciones/9C.png}
+    \caption{Resultado de la posición del bloque Controlador en Z}
+    \label{Figure:poss}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Comprobaciones/10C.png}
+    \caption{Resultado de los ángulos de Euler del bloque Controlador en Z}
+    \label{Figure:eeeu}
+\end{figure}
+
+
+\newpage
+\subsection{Módulo del Controlador $XYZ$}
+
+En este apartado se añaden los controladores para los ejes $X$ e $Y$, que por simetría son idénticos, al igual que el Pitch y el Roll. En la Figura \ref{Figure:sad} se puede mostrar el nuevo esquema general del sistema.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/D1.1.PNG}
+    \caption{Vista general del bloque Controlador en $XYZ$}
+    \label{Figure:sad}
+\end{figure}
+
+Para realizar el controlador se realiza un procedimiento muy similar al de los controladores de los ángulos. Cabe aquí mencionar un concepto desarrollado en el Anexo \ref{Anexo.controlador}, y es que los controladores en un dron son de tipo cascada, esto quiere decir que, en primer lugar, se hace un controlador a bajo nivel de los rotores (que tienen un pequeño desfase), después, de los ángulos de Euler que dependen de estos, y finalmente de la posición, que depende de los ángulos de Euler. Es por ello que la posición es la variable más lenta de controlar, puedes depende de todo lo demás. Esto se ve reflejado en la función de transferencia, al cual se le van añadiendo elementos en cada etapa que simulan el retraso de la respuesta. En la Figura \ref{Figure:14} se muestra el sistema implementado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/D1.2.PNG}
+    \caption{Subsistema del Controlador $XY$}
+    \label{Figure:14}
+\end{figure}
+
+Para la validación de este módulo se da un valor $Z$ de referencia igual a cero, una posición final tanto en X como en Y igual a 1, y Yaw nulo. Como se puede observar, en la Figura \ref{Figure:turb}, las posiciones fluctúan un poco, pero llegan a su valor de referencia. Esto se debe al conflicto de tener varios PID en el modelo. Aun así, los resultados son óptimos. En la Figura \ref{Figure:uy}, se puede apreciar como el Yaw se mantiene igual a cero.\\   
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/11D.png}
+    \caption{Resultado de la posición del bloque Controlador en $XYZ$}
+    \label{Figure:turb}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Comprobaciones/12D.png}
+    \caption{Resultado de los Ángulos de Euler del bloque Controlador en $XYZ$}
+    \label{Figure:uy}
+\end{figure}
+
+\newpage
+\subsection{Módulo Trayectoria}
+
+En este último apartado se añade el bloque de la trayectoria, del que salen los valores de referencia para X, Y, Z y Yaw. En el Anexo \ref{Anexo.codigos} se muestra el código de la trayectoria. En él, se definen los parámetros necesarios, como la velocidad, que debe ser constante, y los valores de la X, Y, Z y Yaw de referencia. El cálculo se hace con el tiempo, al no haber viento, no es necesario realimentar la posición, la cual se haría con un GPS. Así que conociendo la velocidad y tiempo se puede obtener la distancia. En la Figura \ref{Figure:15} se muestra el esquema general de este módulo, y en la Figura \ref{Figure:16} lo que hay dentro de este, que es simplemente el bloque que llama a la función Trayectoria.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Real/E1.1.PNG}
+    \caption{Vista general del Modulo Trayectoria}
+    \label{Figure:15}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{Fotos/Real/E1.2.PNG}
+    \caption{Vista general del bloque Trayectoria}
+    \label{Figure:16}
+\end{figure}
+
+La comprobación de este bloque es prácticamente idéntica al anterior, por lo que para darle cierta complejidad se ha optado por definir una trayectoria helicoidal de la forma:
+
+\begin{equation}
+X_{ref} = R \cdot \cos(\omega\cdot t)-R
+\end{equation}
+\begin{equation}
+Y_{ref} = R \cdot \sin(\omega \cdot t)
+\end{equation}
+\begin{equation}
+Z_{ref} = V \cdot t
+\end{equation}
+\begin{equation}
+Yaw_{ref} =0
+\end{equation}
+
+Los valores de los parámetros son:
+\begin{itemize}
+    \item $\omega$ = 0.1 rad
+    \item $V$ = 1 m/s
+    \item $R$ = 5 m
+\end{itemize}
+
+En la Figura \ref{Figure:eli} se puede observa como la curva se adapta perfectamente a la trayectoria. Y en la Figura \ref{Figure:elieu} como se adaptan el Roll y el Pitch a la trayectoria generada, y como el Yaw se mantiene a prácticamente 0 en todo el recorrido.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Comprobaciones/13E.png}
+    \caption{Trayectoria helicoidal}
+    \label{Figure:eli}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Fotos/Comprobaciones/14E.png}
+    \caption{Ángulos de Euler de la trayectoria helicoidal}
+    \label{Figure:elieu}
+\end{figure}
+
+

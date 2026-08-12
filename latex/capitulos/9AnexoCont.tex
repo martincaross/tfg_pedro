@@ -1,0 +1,293 @@
+%En el Estabilizador por ejemlo, habría que referenciar este anexo y poner un apartado explicando los PID
+%Este anexo lo pondría referenciando solo a los controladores
+
+%Actualizacion:
+%Primero poner un poco de teoría sobre los PID, poner algo de Gavilan mismo. Y ya despues ir explicando los bloques, W, RPY, Fz, Fxy.
+%Importante los zeros y retraso
+%importante mencionar el control tipo cascada
+%Obligatorio poner los limites en cada caso
+
+%Poner este anexo encima del de códigos
+
+\label{Anexo.controlador}
+
+%Introduccción y PDI
+En este Anexo se va a explicar el desarrollo de los controladores aplicados en este proyecto. Para diseñar los controladores hay que tener en cuenta que se va a desarrollar un controlador tipo cascada, esto quiere decir que primero se controlarán los rotores, que son el nivel más bajo de control en este caso, después se controlaran los ángulos de Euler, la altura y finalmente la posición en $X$ e $Y$.\\
+
+Cabe hacer una introducción al controlador tipo PID, que es el usado en cada bloque de control en este proyecto.
+
+\subsection*{Controladores PID}
+
+Uno de los procedimientos más usados en el control es el PID \cite{Gavilan}, con el cual se adapta una variable a un valor de referencia.  El error se define como la referencia menos el valor de la variable en ese instante.\\
+%pdf gavilan
+
+En todo sistema de control existe una variable de entrada, $u$, y una variable controlada, $x$. Que aplicando la transformada de Laplace queda como:
+
+\begin{equation}
+    X(s) = G(s)U(s),
+\end{equation}
+
+Donde $G(s)$ es la función de transferencia de ese sistema. Aplicando estos conceptos puede llegarse a la definición de la ley de control general del PID, la cual puede escribirse como:
+
+\begin{equation}
+    u(t) = k_P e(t) + k_I \int_{0}^{t} d\tau + k_D \frac{de(t)}{dt}
+\end{equation}
+
+Que aplicando la transformada de Laplace quedaría de la siguiente manera:
+
+\begin{equation}
+    U(s) = k_P E(s) + k_I \frac{E(s)}{s} + sk_D E(s),
+\end{equation}
+
+Las constantes $k_P$, $k_I$ y $k_D$ definen su comportamiento del PID. Existen diversos métodos para obtener estas constantes, pero sin embargo un de los más usados es seleccionarlas experimentalmente, aunque este procedimiento es a veces dificultoso. En este proyecto se usará sobre todo la parte integradora para eliminar el error en estado estacionario.
+
+
+\section{Controlador de la velocidad angular}
+
+En primer lugar, para realizar el control de los rotores se debe tener en cuenta que estos siempre tienen un retraso debido a lo que tarda la señal en llegar al dron, lo que tarda la información en llegar al rotor y el tiempo que tardan estos en adaptarse a una nueva velocidad de rotación. Se supone un retraso de 0.04 s\cite{murillo}. Para implementarlo se hace uso de Simulink, y se crea una estructura de control, Figura \ref{Figure:contac}, donde el bloque derivativo simula este retraso. Se observa también como existe un valor de equilibrio para la velocidad de rotación. Este se resta antes de entrar a la función de transferencia y se suma posteriormente, pues es el valor de referencia, a partir del cual se consigue que la aeronave mantenga su altura. Para su cálculo se comienza primero la ecuación del empuje:
+%Esto tiene que ver con el tiempo de muestreo
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://idus.us.es/bitstream/handle/11441/104413/TFG-3031-MURILLO%20BURGOS.pdf?sequence=1&isAllowed=y
+
+\begin{equation}
+    T = \rho A (\Omega R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right]
+\end{equation}
+
+donde 
+
+\begin{equation}
+    \lambda_c = \frac{ V_c}{(\Omega R)}
+\end{equation}
+
+Suponiendo hovering (V$_c$ = 0) y despejando $\Omega$:
+
+\begin{equation}
+    \Omega = \frac{1}{R} \sqrt{  \frac{\frac{mg}{4}}{\rho A \left[ \frac{k^2}{8}\left( -1 + \sqrt{1 + \frac{4}{k}\left( \frac{4}{3}\theta_0\right)} \right) \right]} }
+    \end{equation}
+
+También se observa el limite, en el cual se definen en rad/s el máximo y el mínimo número de revoluciones de un rotor.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Fotos/Real/A1.5.PNG}
+    \caption{Subsistema controlador de los actuadores}
+    \label{Figure:contac}
+\end{figure}
+
+En la Figura \ref{Figure:conv} se muestra como se introduce el comando \textit{conv}, que consigue hacer que la señal de respuesta se retrase respecto a la señal de referencia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Fotos/Controlador/ControladorRot.PNG}
+    \caption{Convolución}
+    \label{Figure:conv}
+\end{figure}
+
+\section{Controlador de los ángulos de Euler}
+
+Ahora se procede a desarrollar el control de los ángulos de Euler \cite{murillo}. En este caso se van a desarrollar 3 controladores. Se conoce que el torque generado por cada ángulo se puede asimilar al valor de la inercia de su eje por la derivada segunda del ángulo respecto del tiempo, esto es:
+
+\begin{equation}
+    \tau_{\phi} \eqsim I_{xx}\frac{d^2\phi}{dt^2}
+\end{equation}
+\begin{equation}
+    \tau_{\theta} \eqsim I_{yy}\frac{d^2\theta}{dt^2}
+\end{equation}
+\begin{equation}
+    \tau_{\psi} \eqsim I_{zz}\frac{d^2\psi}{dt^2}
+\end{equation}
+
+Esto, aplicando la transformada de Laplace, quedaría como: 
+
+\begin{equation}
+    \frac{\phi(s)}{\tau_{\phi}(s)} = G_{\phi}(s) = \frac{1}{I_{xx}s^2}
+\end{equation}
+
+\begin{equation}
+    \frac{\theta(s)}{\tau_{\theta}(s)} = G_{\theta}(s) = \frac{1}{I_{yy}s^2}
+\end{equation}
+
+\begin{equation}
+    \frac{\psi(s)}{\tau_{\psi}(s)} = G_{\psi}(s) = \frac{1}{I_{zz}s^2}
+\end{equation}
+
+Finalmente, sustituyendo los torques de referencia para cada ángulo y multiplicando por la función de transferencia del controlador de la velocidad de rotación de los ángulos queda:
+
+\begin{equation}
+    \frac{\phi(s)}{\tau_{\phi}^{ref}(s)} = G_{\phi}(s) = \frac{1}{I_{xx}s^2(0.04s+1)^2}
+\end{equation}
+
+\begin{equation}
+    \frac{\theta(s)}{\tau_{\theta}^{ref}(s)} = G_{\theta}(s) = \frac{1}{I_{yy}s^2(0.04s+1)^2}
+\end{equation}
+
+\begin{equation}
+    \frac{\psi(s)}{\tau_{\psi}^{ref}(s)} = G_{\psi}(s) = \frac{1}{I_{zz}s^2(0.04s+1)^2}
+\end{equation}
+
+
+Aunque por simplificar el problema, como se sabe que $I_{zz}$ es el doble que $I_{xx}$ o $I_{yy}$:
+\begin{equation}
+    \frac{\psi(s)}{\tau_{\psi}^{ref}(s)} = G_{\psi}(s) = \frac{1}{2I_{xx}s^2(0.04s+1)^2}
+\end{equation}
+
+
+
+Para aplicar esto a la herramienta se escriben los comandos:
+
+\begin{minted}{matlab}
+Gphi = tf(1/Ixx,conv([1 0 0],conv([0.04 1],[0.04 1])))
+rltool(Gphi)
+\end{minted}
+
+En la Figura \ref{Figure:rtool} se muestra el resultado de ejecutar este comando. Como se puede observar, la respuesta no es estable. Se busca, por tanto, estabilizarla. Esto se consigue añadiendo un cero real, Figura \ref{Figure:real}, y desplazando este cero buscando una forma similar a la Figura \ref{Figure:contf} moviendo los polos de la función. Básicamente se añade un cero real en la parte proporcional de la forma (s-z) y se desplaza de forma que elimine el polo positivo, de forma que colocado en la posición z correcta (en el eje real) se consigue estabilizar la respuesta. Después simplemente se deben mover los polos para obtener una respuesta óptima \cite{murillo}. Como se comentó en la introducción, los PID permiten obtener la respuesta de forma experimental.
+%explicado en c
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://idus.us.es/bitstream/handle/11441/104413/TFG-3031-MURILLO%20BURGOS.pdf?sequence=1&isAllowed=y
+%el cero lo que hace 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Controlador/ConRot1.1.PNG}
+    \caption{Respuesta sin controlar de los ángulos de Roll y Phi}
+    \label{Figure:rtool}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Controlador/ConRot1.2.PNG}
+    \caption{Respuesta sin controlar de los ángulos de Roll y Phi con cero real}
+    \label{Figure:real}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Fotos/Controlador/ConRot1.3.PNG}
+    \caption{Respuesta del controlador de los ángulos de Roll y Pitch}
+    \label{Figure:contf}
+\end{figure}
+
+Finalmente, entre las opciones de rltool, se permite obtener la forma compensador, que quedaría como:
+
+\begin{equation}
+    C = 0.03 \frac{(1+0.6s)}{1}
+\end{equation}
+
+Y finalmente la función de transferencia de este controlador queda como:
+
+\begin{equation}
+    C = 0.7 \frac{(2.2s+1)}{0.02s+1}
+\end{equation}
+
+
+Al $I_{xx}$ ser idéntica a $I_{yy}$, este controlador se puede usar también para el Pitch. Además, como se comentó anteriormente, $I_{zz}$ es el doble que $I_{xx}$ e $I_{yy}$, por lo que el valor de su controlador es simplemente el doble que el de estos.\\
+
+Finalmente, para los límites del controlador se debe hacer el siguiente cálculo. En primer lugar, se establece el hovering ($V_c$ = 0). Para el Pitch y el Roll:
+
+\begin{equation}
+    \tau_{\phi_{max}} = L (4F_{max}-4F_{min}) 
+\end{equation}
+
+\begin{equation}
+    \tau_{\phi_{min}} = - L (4F_{max}-4F_{min})
+\end{equation}
+
+Siendo $F_{max}$:
+\begin{equation}
+    F_{max} = T_{max} = \rho A (\Omega_{max} R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right] 
+\end{equation}
+
+Y siendo $F_{min}$:
+\begin{equation}
+    F_{min} = T_{min} = \rho A (\Omega_{min} R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right] 
+\end{equation}
+
+Y para el Yaw se calcula la fuerza máxima que genera cada rotor y la fuerza de equilibrio (dron estático), se obtiene entonces potencia máxima y de equilibrio y finalmente torque máximo y de equilibrio. Haciendo el sumatorio de los torque máximos (que son dos) y los torques de equilibrio (que también son dos) se puede calcular el límite del Yaw como:
+% 2*Kt*(994.8370)^2-2*Kt*(31.415)^2 =  0.3362 Yaw
+\begin{equation}
+    \tau_{\psi{max}} = (\sum \tau_{max}- \sum \tau_{eq})
+\end{equation}
+
+\begin{equation}
+    \tau_{\psi{max}} = - (\sum \tau_{max}- \sum \tau_{eq})
+\end{equation}
+
+
+\section{Controlador de la altura}
+
+Para el control del eje $Z$ se realiza un proceso similar \cite{rar3}. Ahora la dinámica del movimiento satisface la ecuación:
+%pdf manuel
+\begin{equation}
+    F_Z \eqsim M \frac{d^2Z}{dt^2} - Mg
+    \label{eq:fz}
+\end{equation}
+
+Y se tiene el punto de equilibrio:
+
+\begin{equation}
+    F_Z^{eq} = Mg
+\end{equation}
+
+Aplicando el mismo procedimiento que para los ángulos, se obtiene la función de transferencia como:
+
+\begin{equation}
+    \frac{Z(s)}{F_Z^{ref}(s)} = G_Z(s) = \frac{1}{Ms^2(0.04+1)^2}
+\end{equation}
+
+El siguiente paso es sustituir el comando por:
+
+\begin{minted}{matlab}
+Gz = tf(1/m,conv([1 0 0],conv([0.04 1],[0.04 1])))
+rltool(Gz)
+\end{minted}
+
+El procedimiento a seguir es el mismo que el anterior, se añade el cero real y se desplaza junto con los polos para alcanzar una respuesta estable. Quedando el valor del controlador:
+
+\begin{equation}
+    C = 5.3513 \frac{(1+0.6s)}{1}
+\end{equation}
+
+Al salir del controlador han de sumarse el valor del equilibrio y el valor que sale del controlador, como se expresa en la Ecuación \eqref{eq:fz}.
+
+
+\section{Controlador de la posición}
+
+Para el control de la posición se sigue también un procedimiento similar, pero al ser un controlador en cascada, para los ejes $X$ e $Y$ se debe tener en cuenta la respuesta de los ángulos de Euler, pues dependen completamente de ellos \cite{rar3}. En cuanto a las ecuaciones que rigen esta dinámica: 
+%pdf manuel
+
+\begin{equation}
+    F_X \eqsim M \frac{d^2X}{dt^2}
+\end{equation}
+
+\begin{equation}
+    F_Y \eqsim M \frac{d^2Y}{dt^2}
+\end{equation}
+
+Aplicando la transformada de Laplace, las funciones de transferencia quedan como:
+
+\begin{equation}
+    \frac{X(s)}{F_X^{ref}(s)} = G_X(s) = \frac{1}{Ms^2(0.04s+1)^2}
+\end{equation}
+
+\begin{equation}
+    \frac{Y(s)}{F_Y^{ref}(s)} = G_Y(s) = \frac{1}{Ms^2(0.04s+1)^2}
+\end{equation}
+
+Para obtener la respuesta en el tiempo, se debe simplemente mirar la respuesta de los ángulos de Euler a un escalón unidad y ver en cuanto tiempo se adapta a su valor de referencia. En este caso concreto, el tiempo ha sido de 1.2 segundos, y se divide entre 4 dando lugar a 0.3 \cite{murillo}. Se aplica este concepto y se utilizan los comandos:
+
+\begin{minted}{matlab}
+Gx = tf(1/0.66,conv([1 0 0],[0.3 1]))
+rltool(Gx)
+\end{minted}
+
+Como resultado se obtiene un compensador que vale:
+
+\begin{equation}
+    C = 0.7 \frac{1 + 2.2s}{1}
+\end{equation}
+
+
+
+
+
+
+
+%Para el control de los ejes X e Y hay que hacer un paso más. Para obtener Gx o Gy hay que hacer una medicion en la respuesta de los ángulos, que es simplemente dividir el tiempo que tardan los ángulos en adaptarse entre 4. Dando lugar a 0.25. \textcolor{red}{por que puse entonces 0.3? Mirar apuntes}. Dando lugar al comando: Gx = tf(1/0.66,conv([1 0 0],[0.3 1])).

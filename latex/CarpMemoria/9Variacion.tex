@@ -1,0 +1,119 @@
+\newpage
+\section{Variación de parámetros}
+%Estudio basado en la variación de ciertos parámetros físicos y su influencia en los controladores y trayectoria. CAMBIAR TITULO
+
+%Aquí, cuando ya tenga las trayectorias, hacer un par de cambios en sobretodo variables físicas de la aeronave, y pensar en como podría redactar para llegar a algún tipo de conclusión, intentando que no quede de relleno, si no como guía para elegir un tipo de dron a lo mejor menos pesado, más rápido, mas resistente incluso a viento. 
+
+%Yo creo que la idea aquí es un poco ver como variando algunos parámetros físicos podemos hacer un dron más rápido, que tenga menos desvíos en las esquinas, etc.
+
+%\textcolor{red}{Aquí voy a poner una trayectoria que suba, que avance en x y que avance en y. Cambiaré parámetros como masa y cambio inercia y lo que haga falta (controladores también). Cambios en el brazo, radio, y masa}
+%C
+%Cambio brazo y hago lo mismo
+%Hago el radio del rotor más chico y hago lo mismo
+%Comparo las 3 t listo
+
+%El controlador debería dejarlo fijo y solamente cambiar parámetros físicos para ver los cambios. Como si ya tuviera el software pero quisiera meterle carga de pago, variar la hélice, o algo por el estilo.
+
+%En este apartado se van a realizar una serie de trayectorias en las que se va variar en cada una un parametro fisico del avion, mientras los demas permanecen igual, como el radio de las helices, el brazo, y la masa (puntual en el centro).\\
+
+%Luego se va a hacer una trayectoria que va a consistir en, yendo a velocidad constante, una subida, un avance en x, y un avance en y.
+
+En esta sección se llevarán a cabo una serie de trayectorias con el objetivo de explorar y analizar el efecto de la variación de parámetros físicos específicos de un dron. Se realizará una trayectoria, manteniendo constantes todos los parámetros mientras se varía uno de los siguientes: la masa (ubicada de forma puntual en el centro), el radio de las hélices, o el brazo.\\
+
+Posteriormente, se ejecutará una trayectoria en la que se mantendrá una velocidad constante, combinando una fase de ascenso, seguida de un desplazamiento en el eje $X$ y luego en el eje $Y$. Este conjunto de movimientos permitirá evaluar el comportamiento y rendimiento del dron en una situación más compleja y representativa.\\
+
+En esta etapa del proyecto, se mantendrán los controladores existentes sin modificaciones, ya que el enfoque principal se centra en evaluar el impacto de cambios físicos específicos, una vez que los controladores ya han sido implementados en la placa base del dron. El objetivo es observar cómo afectaría cada cambio físico individual en el comportamiento general del dron, sin intervenir en los algoritmos de control ya establecidos. Esto permitirá analizar el desempeño del dron ante diferentes configuraciones físicas y comprender mejor su respuesta en diversas situaciones.\\
+
+En este contexto, se realizarán 4 simulaciones. En la primera, con los datos de diseño. En la segunda se variará la masa, que pasará de 660 gramos a 0.793 gramos al sumarle el peso de una GoPro Hero 11 Mini \cite{GOPRO}. En la tercera solo se variará el radio, de 0.1 m a 0.09 m. En la cuarta se variará el brazo, que en vez de valor 0.18 m medirá 0.36 m.\\
+%https://projectgo.pro/es/gopro-comparation-chart/
+
+En todas se ascenderá 5 metros, se avanzará en X 5 metros, y otros 5 en Y.
+
+
+\subsection{Primera simulación}
+
+En esta primera simulación se muestran los resultados para una operación sin ningún tipo de cambio físico. Es decir, para una misión para la que el dron esta adaptado. En la Figura \ref{Figure:1.1} y en la Figura \ref{Figure:1.2} se puede observar que la trayectoria que sigue el dron es bastante cercana la de referencia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/1.1.png}
+    \caption{Gráfica 3D de la trayectoria del dron de la primera simulación}
+    \label{Figure:1.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/1.2.png}
+    \caption{Gráficas 2D de la trayectoria del dron de la primera simulación}
+    \label{Figure:1.2}
+\end{figure}
+
+Hay ciertas imprecisiones debido posiblemente al retardo de los rotores y a que se trata de un PID, el cual podría modificarse para adaptarse mejor aun a la trayectoria.
+
+\subsection{Segunda simulación}
+
+En la segunda simulación, al variar la masa la trayectoria sufre ligeros cambios, como se puede apreciar en la Figura \ref{Figure:2.1} y la Figura \ref{Figure:2.2}. Esto es debido a que los controladores están todos diseñados principalmente en función del peso, la masa y la inercia, parámetros que están completamente ligados.\\
+
+Sobre todo el dron no es capaz de seguir fielmente la referencia en Z, debido a que el punto de equilibrio para el controlador está diseñado para 660 gramos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/2.1.png}
+    \caption{Gráfica 3D de la trayectoria del dron de la segunda simulación}
+    \label{Figure:2.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/2.2.png}
+    \caption{Gráficas 2D de la trayectoria del dron de la segunda simulación}
+    \label{Figure:2.2}
+\end{figure}
+
+Aun así, tras los resultados se podría decir que se podría hacer un vuelo con cierta carga útil.
+
+
+\subsection{Tercera simulación}
+
+En la tercera simulación, al variar el radio de las hélices, puede verse como el dron se adapta a la trayectoria en el eje X y en el Y, pero no en el Z. Esto se puede observar en la Figura \ref{Figure:3.1} y en la Figura \ref{Figure:3.2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/3.1.png}
+    \caption{Gráfica 3D de la trayectoria del dron de la tercera simulación}
+    \label{Figure:3.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/3.2.png}
+    \caption{Gráficas 2D de la trayectoria del dron de la tercera simulación}
+    \label{Figure:3.2}
+\end{figure}
+
+
+\subsection{Cuarta simulación}
+
+Finalmente, en la última simulación, al variar el brazo del dron no se llega a distinguir la trayectoria de la primera simulación. Esto se puede ver en la Figura \ref{Figure:4.1} y en la Figura \ref{Figure:4.2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/4.1.png}
+    \caption{Gráfica 3D de la trayectoria del dron de la cuarta simulación}
+    \label{Figure:4.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Fotos/Variacion/4.2.png}
+    \caption{Gráfica 2D de la trayectoria del dron de la cuarta simulación}
+    \label{Figure:4.2}
+\end{figure}
+
+\subsection{Conclusiones finales}
+
+Como conclusión principal se observa que, bajo ciertos cambios, la aeronave no es capaz de seguir del todo la trayectoria. Es por eso que es importante ser capaz de actualizar los controladores antes de implementarlos en la placa base del dron, si no podrían incluso ocasionarse ciertos incidentes.\\
+
+Es por ello que ha de concluirse también que aunque el sistema este separado en módulos es importante que cumplan cierta relación entre ellos, y que los valores de entrada y salida deben ser valores con sentido y adaptados al problema.\\
+
+Como última conclusión se podría comentar que es importante hacer un estudio previo y seleccionar bien los parámetros del dron a simular, pues si algún parámetro se saliese de los límites podrían llegar a obtenerse resultados incongruentes.

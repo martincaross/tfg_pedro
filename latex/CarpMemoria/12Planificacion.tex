@@ -1,0 +1,66 @@
+%Yo voy a poner 480 horas de trabajo
+%Desarrollar cada uno de los puntos 
+%tabla poniendo cuantas horas voy a tardar en cada cosa
+%al final poner el diagrama de gant con los dias completos, 3 meses
+%\textcolor{red}{Esto lo tengo que hacer para un futuro? O puede ser para ahora?}
+% estudio de mercado es la busqueda de parametros 
+% añadida la trayectoria estimada en la ESI, poner en GANT
+%Comprobar definicion bloque de fuerzas, torque 
+% ERA potencia?? power? Era propulsion, propulsivo
+
+El proyecto ha sido organizado de manera que pueda completarse en un período de 3 meses, con un total de 480 horas de trabajo dedicadas por el técnico. Se seguirá una jornada laboral de 8 horas al día, durante 5 días a la semana. A continuación se detalla la lista de actividades a realizar, junto con el tiempo estimado asignado a cada una:%c
+
+\begin{enumerate}
+    \item \textbf{Investigación sobre la temática:} Se realizaría una investigación exhaustiva sobre los simuladores de drones, incluyendo estudios académicos, publicaciones científicas y tecnológicas, así como la revisión de herramientas y software disponibles en el mercado.
+    \item \textbf{Estudio de las capacidades del software:} Tiene como objetivo principal recopilar información relevante para seleccionar el dron adecuado como base para el proyecto. Se prioriza la búsqueda de los parámetros físicos y aerodinámicos necesarios para desarrollar la herramienta.
+    \item \textbf{Diseño preliminar:} Antes de llegar al diseño final de la dinámica, se podría realizar un diseño preliminar del simulador aerodinámico. Esto implicaría la creación de un esquema general de las ecuaciones y modelos a implementar, así como la identificación de los componentes y variables clave a considerar.
+    \item \textbf{Estudio de mercado:} Se analizaría el panorama actual de los simuladores de drones, identificando las tendencias, características y requerimientos más demandados por los usuarios. Esto permitiría obtener información relevante para el diseño y desarrollo del simulador aerodinámico.
+    \item \textbf{Diseño, implementación, y comprobación de la dinámica del cuadricóptero:} Se enfoca en desarrollar y poner en práctica el modelo de comportamiento y movimiento del dron. Esto implica diseñar los algoritmos y las ecuaciones que describen su dinámica, implementarlos en el software o simulador correspondiente, y realizar pruebas exhaustivas para verificar su precisión y eficacia.
+    \item \textbf{Diseño, implementación, y comprobación del bloque de fuerza:} Se centra en desarrollar y poner en práctica el componente del sistema que calcula y simula las fuerzas que actúan sobre el cuadricóptero. Esto implica diseñar las ecuaciones y algoritmos necesarios para determinar las fuerzas aerodinámicas, la gravedad, y otras fuerzas relevantes.
+    \item \textbf{Diseño, implementación, y comprobación del bloque de torque:} Se enfoca en desarrollar y poner en práctica el componente del sistema que calcula y simula los momentos de torsión o torque que actúan sobre el cuadricóptero. Esto implica diseñar las ecuaciones y algoritmos necesarios para determinar los momentos generados por los motores, las fuerzas de reacción, la inercia y otros factores relevantes.
+    \item \textbf{Diseño, implementación, y comprobación del bloque de potencia:} Se centra en desarrollar y validar el componente del sistema que calcula y simula la potencia necesaria para el funcionamiento del cuadricóptero. Esto implica diseñar las ecuaciones y algoritmos pertinentes para determinar la potencia requerida por los motores en función de diferentes variables, como la carga, la velocidad, la altitud, entre otras.
+    \item \textbf{Diseño, implementación, y comprobación del controlador en Z:} Se enfoca en desarrollar y validar el componente del sistema que se encarga de controlar la altitud del cuadricóptero. Se diseñará un algoritmo de control adecuado que permita mantener una altitud deseada y responder a cambios en la misma. Se definirán las estrategias de control y se establecerán los parámetros correspondientes, como la ganancias. Luego, se implementa el controlador en el software o simulador utilizado, teniendo en cuenta la retroalimentación de la información del sensor de altitud.
+    \item \textbf{Diseño, implementación, y comprobación de los controladores de los ángulos de Euler:} Se centra en desarrollar y validar los componentes del sistema encargados de controlar los movimientos de balanceo, cabeceo y guiñada del cuadricóptero. Siendo el controlador del balanceo y cabeceo idénticos, al ser un problema simétrico. Estos dependen en primer lugar de la respuesta de los rotores. Se retroalimentan con la información de los sensores de orientación del cuadricóptero.
+    \item \textbf{Diseño, implementación, y comprobación de los controladores en X e Y:} Esta fase se centra en el diseño, implementación y comprobación de los controladores que se encargan de los movimientos en el eje horizontal (X e Y) del cuadricóptero. Estos controladores son responsables de mantener la estabilidad y controlar el desplazamiento lateral y longitudinal del vehículo.
+    \item \textbf{Diseño, implementación, y comprobación del bloque de trayectorias:} En esta fase se pretende dar enfoque al diseño, implementación y comprobación del bloque de trayectorias del cuadricóptero. Durante el diseño, se definen las estrategias y algoritmos necesarios para generar y representar las trayectorias deseadas. Esto implica considerar parámetros como la velocidad, curvatura y puntos de referencia a lo largo de la trayectoria. Además, se tienen en cuenta las restricciones y características del cuadricóptero para que la trayectoria sea factible y realizable.
+    \item \textbf{Simulación de la trayectoria definida:} el objetivo es demostrar los resultados obtenidos mediante la implementación de todos los componentes de la herramienta. En particular, se busca generar una trayectoria específica que recorra la parte superior de la Escuela Superior de Ingeniería y realice un reconocimiento estructural. Para ello se define una trayectoria con el Software de UgCS y se simulará con la herramienta.
+    \item \textbf{Revisión general y mejoras de la herramienta:} El objetivo principal de esta etapa es identificar posibles deficiencias, errores o áreas de mejora en el sistema. Se analizan los resultados obtenidos en las etapas anteriores, se comparan con los objetivos establecidos y se buscan oportunidades para optimizar el rendimiento, la eficiencia o la precisión de la herramienta. Durante la revisión general, se pueden realizar ajustes en los algoritmos de control para mejorar la estabilidad, la respuesta en tiempo real o la precisión de los movimientos del cuadricóptero. También se pueden realizar modificaciones en los bloques de simulación para optimizar el rendimiento o agregar funcionalidades adicionales. Además, se pueden considerar mejoras en la interfaz de usuario, la documentación explicativa, la visualización de resultados y otros aspectos relacionados con la usabilidad y la experiencia del usuario.
+    \item \textbf{Variación de parámetros:} El propósito principal de esta tarea es evaluar cómo cambios específicos en los valores de los parámetros afectan el comportamiento del sistema.
+    \item \textbf{Documento explicativo:} Se refiere a la elaboración de un documento detallado que describe el funcionamiento, la metodología y los resultados obtenidos durante el desarrollo del proyecto. Este documento tiene como objetivo principal proporcionar una explicación clara y completa de la herramienta desarrollada, su implementación y sus capacidades.
+    \item \textbf{Entrega del trabajo:} Se refiere al momento en el que se finaliza y se entrega oficialmente el proyecto desarrollado. Implica verificar la completitud y calidad del trabajo realizado, organizar los materiales necesarios y seguir los procedimientos establecidos. La entrega puede incluir una presentación formal, reunión con los responsables y la obtención de la conformidad del proyecto por parte de los involucrados.
+\end{enumerate}
+
+\begin{table}[H]
+\setlength{\arrayrulewidth}{0.3mm}
+\renewcommand{\arraystretch}{1.5}
+\begin{center}
+\begin{tabular}{| l  c | }
+\hline
+\textbf{Tarea} & \textbf{Duración (horas)}\\ \hline
+Investigación sobre la temática         & 80 \\ \hline
+Estudio de las capacidades del software & 24 \\ \hline
+Diseño preliminar                       & 48\\ \hline
+Estudio de mercado                      & 48  \\ \hline
+Dinámica del cuadricóptero              & 48  \\ \hline
+Bloque de fuerzas                       & 24 \\ \hline
+Bloque de torque                        & 24  \\ \hline
+Bloque de potencia                      & 24  \\ \hline
+Controlador en Z                        & 16  \\ \hline
+Controladores RPY                       & 16  \\ \hline
+Controladores en X e Y                  & 16 \\ \hline
+Bloque de trayectorias                  & 8  \\ \hline
+Simulación de la trayectoria definida   & 8  \\ \hline
+Revisión general y mejoras              & 8  \\ \hline
+Variación de parámetros                 & 16  \\ \hline
+Documento explicativo                   & 64 \\ \hline
+Entrega del trabajo                     & 8  \\ \hline
+\end{tabular}
+\caption{Duración de las actividades definidas}
+\label{tab:distribucion}
+\end{center}
+\end{table}
+
+A continuación se muestra la planificación del proyecto implementada en un diagrama de Gantt.%\\
+
+\newpage
+\includepdf[pages=-, landscape=true]{Gant}

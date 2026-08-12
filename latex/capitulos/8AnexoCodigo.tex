@@ -1,0 +1,783 @@
+\label{Anexo.codigos}
+\section{Códigos de programación}
+
+\subsection{Dinamica}
+\begin{minted}{matlab}
+function qpp=Dinamica(in)
+
+X        = in(1);
+Y        = in(2);
+Z        = in(3);
+Vx       = in(4);
+Vy       = in(5);
+Vz       = in(6);
+Roll     = in(7);
+Pitch    = in(8);
+Yaw      = in(9);
+Wx       = in(10);
+Wy       = in(11);
+Wz       = in(12);
+Fx       = in(13);
+Fy       = in(14);
+Fz       = in(15);
+TauRoll  = in(16);
+TauPitch = in(17);
+TauYaw   = in(18);
+rho      = in(19);
+
+g = 9.81; % m/s2
+
+%% Parametros mecanicos
+m = 0.66;     % masa (kg)
+R = 0.1;      % radio (m)
+L = 0.18;     % brazo (m)
+f = 0.08;     % superficie de placa plana equivalente (m)
+Ixx = 0.0037; % (kg.m2)
+Iyy = 0.0037; % (kg.m2)
+Izz = 0.0075; % (kg.m2)
+Ixy = 0;      % (kg.m2)
+Ixz = 0;      % (kg.m2)
+Iyz = 0;      % (kg.m2)
+
+% Variables intermedias
+sRoll=sin(Roll); cRoll=cos(Roll);
+sPitch=sin(Pitch); cPitch=cos(Pitch); tgPitch=tan(Pitch); 
+sYaw=sin(Yaw); cYaw=cos(Yaw);
+
+% Matriz de inercia
+I = [Ixx -Ixy -Ixz; -Ixy Iyy -Iyz; -Ixz -Iyz Izz];
+
+% Matriz de rotacion
+Rb = [cPitch*cYaw , sRoll*sPitch*cYaw-cRoll*sYaw , cRoll*sPitch*cYaw+sRoll*sYaw ;
+      cPitch*sYaw , sRoll*sPitch*sYaw+cRoll*cYaw , cRoll*sPitch*sYaw-sRoll*cYaw ;
+      -sPitch   , sRoll*cPitch          ,   cRoll*cPitch        ];
+  
+Wn_1=[1 , sRoll*tgPitch , cRoll*tgPitch ;
+      0 ,  cRoll    , -sRoll    ;
+      0 , sRoll/cPitch  , cRoll/cPitch  ];
+
+Vxyz = [Vx; Vy; Vz]; %Velocidad lineal
+Wxyz = [Wx; Wy; Wz]; %Velocidad angular
+
+
+%% Ecuaciones lineales del movimiento
+
+Xp = Vx; 
+Yp = Vy;
+Zp = Vz;
+
+XYZp=[Xp; Yp; Zp]; %Velocidad lineal
+
+F = [Fx; Fy; Fz];       % Fuerza resultante de los rotores
+Vp_grav = g*[0;0;-1];   % Aceleración de la gravedad
+F_aero = -0.5*rho*f*[Vx Vy Vz]'; %Fuerza de resistencia (perpendicular)
+
+% Aceleración lineal (ejes inerciales)
+Vxyzp =  1/m*Rb*(F+F_aero) + Vp_grav;
+
+%% Ecuaciones angulares del movimiento
+
+% Derivadas de los angulos de Euler
+Etap=Wn_1*Wxyz;
+
+TauRPY = [TauRoll; TauPitch; TauYaw];
+Tau_aero = [0 ; 0; 0]; %Torque de resistencia (lateral)
+
+% Angular acceleration
+Wxyzp = inv(I)*(TauRPY + Tau_aero - cross(Wxyz,I*Wxyz) );
+
+qpp = [XYZp; Vxyzp ; Etap ; Wxyzp];
+\end{minted}
+
+\newpage
+\subsection{Fuerzas y Momentos}
+\begin{minted}{matlab}
+function FTres=FuerzasMomentos(in)
+
+F1x = in(1); %Fuerzas generadas por el rotor 1
+F1y = in(2);
+F1z = in(3);
+
+F2x = in(4);
+F2y = in(5);
+F2z = in(6);
+
+F3x = in(7);
+F3y = in(8);
+F3z = in(9);
+
+F4x = in(10);
+F4y = in(11);
+F4z = in(12);
+
+Tau1x = in(13);
+Tau1y = in(14);
+Tau1z = in(15);
+
+Tau2x = in(16);
+Tau2y = in(17);
+Tau2z = in(18);
+
+Tau3x = in(19);
+Tau3y = in(20);
+Tau3z = in(21);
+
+Tau4x = in(22);
+Tau4y = in(23);
+Tau4z = in(24);
+
+%%
+F1 = [F1x; F1y; F1z];
+F2 = [F2x; F2y; F2z];
+F3 = [F3x; F3y; F3z];
+F4 = [F4x; F4y; F4z];
+
+Tau1 = [Tau1x; Tau1y; Tau1z];
+Tau2 = [Tau2x; Tau2y; Tau2z];
+Tau3 = [Tau3x; Tau3y; Tau3z];
+Tau4 = [Tau4x; Tau4y; Tau4z];
+
+L = 0.180; %m
+L1 = [L; 0; 0];
+L2 = [0; L; 0];
+L3 = [-L; 0; 0];
+L4 = [0; -L; 0];
+
+Fres = F1 + F2 + F3 + F4;
+
+Taures = Tau1 - Tau2 + Tau3 - Tau4 + ...
+    cross(L1,F1) + cross(L2,F2) + cross(L3,F3) + cross(L4,F4);
+
+FTres =[Fres ; Taures];
+\end{minted}
+
+\newpage
+\subsection{Modelo Propulsivo}
+\begin{minted}{matlab}
+function FT1234=ModeloPropulsivo(in)
+
+w1 = in(1);
+w2 = in(2);
+w3 = in(3);
+w4 = in(4);
+Vx = in(5);
+Vy = in(6);
+Vz = in(7);
+Roll = in(8);
+Pitch = in(9);
+Yaw = in(10);
+rho = in(11);
+
+b = 2;               % numero de palas
+Cl_alpha = 5.73;     % coeficiente de sustentación de la pala
+Cdo = 0.01;          % coeficiente de resistencia de la pala
+R = 0.1;             % radio de la pala (m)
+c = 0.01;            % cuerda de la pala (m)
+theta = 14*2*pi/360; % ángulo de paso de la pala (rad)
+
+k = b*c*Cl_alpha/(4*pi*R);
+A = pi*R^2;          % área de la pala (m2)
+
+%Calculo de Vc (Velocidad vertical en ejes cuerpo);
+sRoll=sin(Roll);    cRoll=cos(Roll);    tRoll=tan(Roll);
+sPitch=sin(Pitch);  cPitch=cos(Pitch);  tPitch=tan(Pitch);
+sYaw=sin(Yaw);      cYaw=cos(Yaw);      tYaw=tan(Yaw);
+
+%Rotation Matrix
+Rb=   [cPitch*cYaw, sRoll*sPitch*cYaw-cRoll*sYaw, cRoll*sPitch*cYaw+sRoll*sYaw;...
+       cPitch*sYaw, sRoll*sPitch*sYaw+cRoll*cYaw, cRoll*sPitch*sYaw-sRoll*cYaw;...
+       -sPitch,     sRoll*cPitch,                 cRoll*cPitch];
+
+Vxyz = [Vx Vy Vz]';
+Vxyz_body = inv(Rb)*Vxyz;
+Vc = Vxyz_body(3);
+
+Vxyz = [Vx Vy Vz];
+Vc = Vxyz(3); %Velocidad vertical en ejes cuerpo
+
+lambda_c1 = Vc/(w1*R); 
+lambda_c2 = Vc/(w2*R); 
+lambda_c3 = Vc/(w3*R); 
+lambda_c4 = Vc/(w4*R); 
+
+T1 = rho*A*(w1*R)^2*(k^2/8*(-1+sqrt(1+4/k*(4/3*theta+ ...
+    lambda_c1^2/k-lambda_c1)))^2-lambda_c1^2/2);
+T2 = rho*A*(w2*R)^2*(k^2/8*(-1+sqrt(1+4/k*(4/3*theta+ ...
+    lambda_c2^2/k-lambda_c2)))^2-lambda_c2^2/2);
+T3 = rho*A*(w3*R)^2*(k^2/8*(-1+sqrt(1+4/k*(4/3*theta+ ...
+    lambda_c3^2/k-lambda_c3)))^2-lambda_c3^2/2);
+T4 = rho*A*(w4*R)^2*(k^2/8*(-1+sqrt(1+4/k*(4/3*theta+ ...
+    lambda_c4^2/k-lambda_c4)))^2-lambda_c4^2/2);
+
+P1 = T1*(0.5*Vc+sqrt(0.25*Vc^2+T1/(2*rho*A)))+0.125*rho*w1^3*R^4*b*c*Cdo;
+P2 = T2*(0.5*Vc+sqrt(0.25*Vc^2+T2/(2*rho*A)))+0.125*rho*w2^3*R^4*b*c*Cdo;
+P3 = T3*(0.5*Vc+sqrt(0.25*Vc^2+T3/(2*rho*A)))+0.125*rho*w3^3*R^4*b*c*Cdo;
+P4 = T4*(0.5*Vc+sqrt(0.25*Vc^2+T4/(2*rho*A)))+0.125*rho*w4^3*R^4*b*c*Cdo;
+
+F1 = [0 0 T1]';
+F2 = [0 0 T2]';
+F3 = [0 0 T3]';
+F4 = [0 0 T4]';
+
+Tau1 = [0 0 P1/w1]';
+Tau2 = [0 0 P2/w2]';
+Tau3 = [0 0 P3/w3]';
+Tau4 = [0 0 P4/w4]';
+
+FT1234 = [F1; F2; F3; F4; Tau1; Tau2; Tau3; Tau4];
+\end{minted}
+
+
+\newpage
+\subsection{Control FeedForward}
+\begin{minted}{matlab}
+function W1234ref=ControlFF(in)
+
+Tref = in(1);
+Tau_Roll_ref = in(2);
+Tau_Pitch_ref = in(3);
+Tau_Yaw_ref = in(4);
+
+L = 0.180; % brazo (m)
+
+%% Calculo prop
+b = 2;                       % numero de palas
+Cl_alpha = 5.73;             % coeficiente de sustentación de la pala
+Cdo = 0.01;                  % coeficiente de resistencia de la pala
+rho = 1.225;                 % densidad del aire (kg/m^3)
+R = 0.1;                     % radio de la pala (m)
+c = 0.01;                    % cuerda de la pala (m)
+pitch_angle = 14*2*pi/360;   % ángulo de paso de la pala (rad)
+g = 9.81;                    % aceleración de la gravedad (m/s2)
+m = 0.66;                    % masa (kg)
+k = (b*c*Cl_alpha)/(4*pi*R);
+A = pi*R^2;                  % área de la pala (m2)
+T = 0.66*9.81;               % Empuje para hovering de cada rotor (N)
+OmegaR_2 = T/((rho*A)*((k^2/8)*(-1+sqrt(1+4/k*(4/3*pitch_angle)))^2)); %rad/s
+Omega = sqrt(OmegaR_2)/R;    %rad/s
+
+Fuerza_Omega = rho*A*(Omega*R)^2*(k^2/8*(-1+sqrt(1+4/k*(4/3*pitch_angle))));
+tau_Omega = (Fuerza_Omega*sqrt(Fuerza_Omega/(2*rho*A))+ ...
+    0.125*rho*Omega^3*R^4*b*c*Cdo)/Omega;
+prop = Fuerza_Omega/tau_Omega;
+
+f1ref = Tref/4 - Tau_Pitch_ref/(2*L) + Tau_Yaw_ref*prop/4;
+if f1ref < 0
+    f1ref = 0;
+end
+f2ref = Tref/4 + Tau_Roll_ref/(2*L) - Tau_Yaw_ref*prop/4;
+if f2ref < 0
+    f2ref = 0;
+end
+f3ref = Tref/4 + Tau_Pitch_ref/(2*L) + Tau_Yaw_ref*prop/4;
+if f3ref < 0
+    f3ref = 0;
+end
+f4ref = Tref/4 - Tau_Roll_ref/(2*L) - Tau_Yaw_ref*prop/4;
+if f4ref < 0
+    f4ref = 0;
+end
+
+b = 2;                       
+k = (b*c*Cl_alpha)/(4*pi*R); 
+A = pi*R^2;                  
+w1ref = sqrt(f1ref/((rho*A)*((k^2/8)*(-1+sqrt(1+4/k*(4/3*pitch_angle)))^2)))/R;
+w2ref = sqrt(f2ref/((rho*A)*((k^2/8)*(-1+sqrt(1+4/k*(4/3*pitch_angle)))^2)))/R;
+w3ref = sqrt(f3ref/((rho*A)*((k^2/8)*(-1+sqrt(1+4/k*(4/3*pitch_angle)))^2)))/R;
+w4ref = sqrt(f4ref/((rho*A)*((k^2/8)*(-1+sqrt(1+4/k*(4/3*pitch_angle)))^2)))/R;
+
+W1234ref = [w1ref w2ref w3ref w4ref]';
+\end{minted}
+
+\newpage
+\subsection{Controlador de Z}
+\begin{minted}{matlab}
+function Thrust=Fz(in)
+
+Fz = in(1);
+Roll = in(2);
+Pitch = in(3);
+
+Thrust = Fz/(cos(Roll)*cos(Pitch));
+\end{minted}
+
+\newpage
+\subsection{Controlador de XY}
+\begin{minted}{matlab}
+function RP_ref=Fxy(in)
+
+Fx  = in(1);
+Fy  = in(2);
+Yaw = in(3);
+
+g=9.81;  % acelerción de la gravedad (m/s2)
+m=0.66;  % masa (kg)
+T = g*m; % peso (N)
+
+Ux=Fx/T;
+Uy=Fy/T;
+
+if (abs(Ux))> 0.6 ; Ux=sign(Ux)*0.6; end
+if (abs(Uy))> 0.6 ; Uy=sign(Uy)*0.6; end
+
+sYaw = sin(Yaw);
+cYaw = cos(Yaw);
+
+sRoll_ref=sYaw*Ux-cYaw*Uy;
+cRoll_ref=sqrt(1-sRoll_ref^2);
+
+sPitch_ref = (cYaw*Ux+sYaw*Uy)/cRoll_ref;
+
+Roll_ref = asin(sRoll_ref);
+Pitch_ref = asin(sPitch_ref);
+
+RP_ref = [Roll_ref; Pitch_ref];
+\end{minted}
+
+\newpage
+\subsection{Trayectoria}
+\begin{minted}{matlab}
+function XYZYref=Trayectoria(in)
+
+t = in(1);  %s
+V = 1;      %m/s
+
+Xref = V*t; %m
+Yref = V*t; %m
+Zref = V*t; %m
+Yaw_ref = 0;%rad
+
+XYZYref = [Xref; Yref; Zref; Yaw_ref];
+\end{minted}
+
+
+\newpage
+\subsection{Gráficos Dinámica}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1)); xlabel('t (s)'); ylabel('X (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2)); xlabel('t (s)'); ylabel('Y (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3)); xlabel('t (s)'); ylabel('Z (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1)); xlabel('t (s)'); ylabel('Roll (rad)'); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2)); xlabel('t (s)'); ylabel('Pitch (rad)'); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3)); xlabel('t (s)'); ylabel('Yaw (rad)'); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+\end{minted}
+
+\newpage
+\subsection{Gráficos Control FF}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1)); xlabel('t (s)'); ylabel('X (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2)); xlabel('t (s)'); ylabel('Y (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3)); xlabel('t (s)'); ylabel('Z (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades lineales');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1)); xlabel('t (s)'); ylabel('Roll (rad)'); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2)); xlabel('t (s)'); ylabel('Pitch (rad)'); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3)); xlabel('t (s)'); ylabel('Yaw (rad)'); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+\end{minted}
+
+\newpage
+\subsection{Gráficos Estabilizador}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1)); xlabel('t (s)'); ylabel('X (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2)); xlabel('t (s)'); ylabel('Y (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3)); xlabel('t (s)'); ylabel('Z (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades lineales');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1),t,RPYref(:,1)); xlabel('t (s)'); ylabel(['Roll and ' ...
+    'Roll ref (rad)']); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2),t,RPYref(:,2)); xlabel('t (s)'); ylabel(['Pitch and ' ...
+    'Pitch ref (rad)']); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3),t,RPYref(:,3)); xlabel('t (s)'); ylabel(['Yaw and ' ...
+    'Yaw ref (rad)']); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+\end{minted}
+
+\newpage
+\subsection{Gráficos Controlador Z}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1)); xlabel('t (s)'); ylabel('X (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2)); xlabel('t (s)'); ylabel('Y (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3),t,Zref); xlabel('t (s)'); ylabel('Z vs Zref (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades lineales');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1),t,RPYref(:,1)); xlabel('t (s)'); ylabel(['Roll and ' ...
+    'Roll ref (rad)']); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2),t,RPYref(:,2)); xlabel('t (s)'); ylabel(['Pitch and' ...
+    ' Pitch ref (rad)']); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3),t,RPYref(:,3)); xlabel('t (s)'); ylabel(['Yaw and ' ...
+    'Yaw ref (rad)']); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+
+figure(6);
+plot(t,Thrust_ref); xlabel('t (s)'); ylabel('Thrust (N)'); grid;
+\end{minted}
+
+\newpage
+\subsection{Gráficos Controlador XYZ}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1),t,Xref); xlabel('t (s)'); ylabel('X vs Xref (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2),t,Yref); xlabel('t (s)'); ylabel('Y vs Yref (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3),t,Zref); xlabel('t (s)'); ylabel('Z vs Zref (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades lineales');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1),t,RPYref(:,1)); xlabel('t (s)'); ylabel(['Roll and ' ...
+    'Roll ref (rad)']); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2),t,RPYref(:,2)); xlabel('t (s)'); ylabel(['Pitch and' ...
+    ' Pitch ref (rad)']); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3),t,RPYref(:,3)); xlabel('t (s)'); ylabel(['Yaw and ' ...
+    'Yaw ref (rad)']); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+
+figure(6);
+plot(t,Thrust_ref); xlabel('t (s)'); ylabel('Thrust (N)'); grid;
+\end{minted}
+
+\newpage
+\subsection{Gráficos Trayectoria ESI}
+\begin{minted}{matlab}
+close all
+figure(1);
+subplot(4,1,1);
+plot(t,Wref(:,1),t,Wreal(:,1)); xlabel('t (s)'); ylabel('Wref1 (rad/s)'); grid;
+title('Wref');
+subplot(4,1,2);
+plot(t,Wref(:,2),t,Wreal(:,2)); xlabel('t (s)'); ylabel('Wref2 (rad/s)'); grid;
+subplot(4,1,3);
+plot(t,Wref(:,3),t,Wreal(:,3)); xlabel('t (s)'); ylabel('Wref3 (rad/s)'); grid;
+subplot(4,1,4);
+plot(t,Wref(:,4),t,Wreal(:,4)); xlabel('t (s)'); ylabel('Wref4 (rad/s)'); grid;
+
+figure(2);
+subplot(3,1,1);
+plot(t,XYZ(:,1),t,Xref); xlabel('t (s)'); ylabel('X vs Xref (m)'); grid;
+title('Posición 3D');
+subplot(3,1,2);
+plot(t,XYZ(:,2),t,Yref); xlabel('t (s)'); ylabel('Y vs Yref (m)'); grid;
+subplot(3,1,3);
+plot(t,XYZ(:,3),t,Zref); xlabel('t (s)'); ylabel('Z vs Zref (m)'); grid;
+
+figure(3);
+subplot(3,1,1);
+plot(t,Vxyz(:,1)); xlabel('t (s)'); ylabel('Vx (m/s)'); grid;
+title('Velocidades lineales');
+subplot(3,1,2);
+plot(t,Vxyz(:,2)); xlabel('t (s)'); ylabel('Vy (m/s)'); grid;
+subplot(3,1,3);
+plot(t,Vxyz(:,3)); xlabel('t (s)'); ylabel('Vz (m/s)'); grid;
+
+figure(4);
+subplot(3,1,1);
+plot(t,RPY(:,1),t,RPYref(:,1)); xlabel('t (s)'); ylabel(['Roll and' ...
+    ' Roll ref (rad)']); grid;
+title('Ángulos de Euler');
+subplot(3,1,2);
+plot(t,RPY(:,2),t,RPYref(:,2)); xlabel('t (s)'); ylabel(['Pitch and' ...
+    ' Pitch ref (rad)']); grid;
+subplot(3,1,3);
+plot(t,RPY(:,3),t,RPYref(:,3)); xlabel('t (s)'); ylabel(['Yaw and' ...
+    ' Yaw ref (rad)']); grid;
+
+figure(5);
+subplot(3,1,1);
+plot(t,Wxyz(:,1)); xlabel('t (s)'); ylabel('Wx (rad/s)'); grid;
+title('Velocidades angulares');
+subplot(3,1,2);
+plot(t,Wxyz(:,2)); xlabel('t (s)'); ylabel('Wy (rad/s)'); grid;
+subplot(3,1,3);
+plot(t,Wxyz(:,3)); xlabel('t (s)'); ylabel('Wz (rad/s)'); grid;
+
+figure(6);
+plot(t,Thrust_ref); xlabel('t (s)'); ylabel('Thrust (N)'); grid;
+
+figure(7);
+plot3(XYZ(:,1),XYZ(:,2),XYZ(:,3),Xref,Yref,Zref); grid;
+xlim([-50 105]); ylim([-125 5]); zlim([0 50])
+xlabel('X (m)'); ylabel('Y (m)'); zlabel('Z (m)');
+title('Trayectoria 3D');
+\end{minted}
+
+\newpage
+\subsection{Trayectoria ESI}
+
+\begin{minted}{matlab}
+function XYZYref=TrayectoriaESI(in)
+
+t = in(1);  %s
+V = 1;      %m/s
+
+%Iniciación de las variables
+Xref = 0;  
+Yref = 0;
+Zref = 0;
+
+%Trayectoria sobre el tejado de la ESI
+if t >= 0 & t < 5
+    Zref = V*t;
+    Xref = 0;
+    Yref = 0;
+end
+if t >= 5 & t < 105
+    Zref = 5;
+    Xref = V*t-5;
+    Yref = 0;
+end
+if t >= 105 & t < 145
+    Zref = 5;
+    Xref = 100;
+    Yref = -V*t+105;
+end
+if t >= 145 & t < 245
+    Zref = 5;
+    Xref = -V*t+245;
+    Yref = -40;
+end
+if t >= 245 & t < 285
+    Zref = 5;
+    Xref = 0;
+    Yref = -V*t+205;
+end
+if t >= 285 & t < 385
+    Zref = 5;
+    Xref = V*t-285;
+    Yref = -80;
+end
+if t >= 385 & t < 425
+    Zref = 5;
+    Xref = 100;
+    Yref = -V*t+305;
+end
+if t >= 425 & t < 565
+    Zref = 5;
+    Xref = -V*t+525;
+    Yref = -120;
+end
+if t >= 565 & t < 685
+    Zref = 5;
+    Xref = -40;
+    Yref = V*t-685;
+end
+if t >= 685 & t < 705
+    Zref = 5;
+    Xref = V*t-725;
+    Yref = 0;
+end
+if t >= 705 & t < 785
+    Zref = 5;
+    Xref = -20;
+    Yref = -V*t+705;
+end
+if t >= 785 & t < 805
+    Zref = 5;
+    Xref = V*t-805;
+    Yref = -80;
+end
+if t >= 805 & t < 885
+    Zref = 5;
+    Xref = 0;
+    Yref = V*t-885;
+end
+if t >= 885 & t < 890
+    Zref = -V*t+890;
+    Xref = 0;
+    Yref = 0;
+end
+
+Yaw_ref = 0;
+
+XYZYref = [Xref; Yref; Zref; Yaw_ref];
+    
+\end{minted}

@@ -1,0 +1,699 @@
+%Poner tambien un poco de teoria de la velocidad inducida
+%LA inercia la defino de las dos formas, calculada y dada. Ya despues en función de mercado elijo una u otra
+%Definir Rb en aceleración lineal?
+%Intentar hacer coincidir las variables (nombres) del codigo y del anexo
+
+\label{Anexo.aero}
+
+En este Anexo se van a desarrollar en profundidad todos y cada uno de los módulos realizados para llevar a cabo el desarrollo completo de la herramienta.\\
+
+En este contexto, se ve apropiado dedicar una introducción al elemento más característico de un dron, el sistema de propulsión. Con este sistema, el dron consigue relacionarse con el aire mediante la tercera Ley de Newton, acción-reacción. Es la fuerza que hace que este pueda subir, bajar, y girar, y se hace contra el viento \cite{Meca}.\\
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://oa.upm.es/6531/1/amd-apuntes-fluidos.pdf
+
+El sistema de propulsión se ve afectado por distintas variables, como la tracción de las hélices, el torque, la velocidad de subida, la densidad del aire, la actitud de la aeronave, entre otras. Aunque definitivamente las variables más determinantes son la tracción y el torque, los cuales está relacionado también con la potencia. Estas variables definirán las bases de la física de todo el problema, es por ello que se dan como pretexto al desarrollo de cada módulo.\\ 
+
+Para realizar el estudio físico de una pala, se puede hacer mediante ecuaciones ideales y ecuaciones reales, es decir, más precisas. Las ecuaciones ideales solo tienen en cuenta tres parámetros, que son $b$, $K_{\tau}$, y $\Omega$. Esto realmente queda lejos de la realidad. Es por ello que en este trabajo se van a usar las ecuaciones reales. Aun así, se muestra el empuje y el torque definidos mediante las ecuaciones ideales \cite{dron}:
+%%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://digibuo.uniovi.es/dspace/bitstream/10651/43461/3/TFG_Antu%C3%B1a_Herrero.pdf
+
+\begin{equation}
+F_Z = b \Omega^2
+\end{equation}
+
+\begin{equation}
+\tau_Z = K_{\tau} \Omega^2
+\end{equation}
+
+Para llegar a las ecuaciones reales es necesario acudir a la Teoría de Cantidad de Movimiento \cite{Au} y a la Teoría del Elemento Pala \cite{Valen}. En el cual se asume que la pala se comporta como un perfil en dos dimensiones, sin interacciones de las demás secciones, en la que se genera una velocidad inducida, se asumen palas rígidas, no deformables, sin ningún tipo de flapping o lagging, en la que se tienen en cuenta la geometría de la pala, coeficientes aerodinámicos, y distribuciones locales de la velocidad inducida. Aplicando todo ello se llega a 3 ecuaciones:
+%http://www.aerodynamics4students.com/aircraft-performance/rotor_momentum_analysis.php
+%pdf de valenzuela
+
+\begin{equation}
+    T = \frac{1}{2} \rho \Omega^2 b \int_{0}^{R}  c(r)r^2C_l(r)dr
+\end{equation}
+
+\begin{equation}
+    P = \frac{1}{2} \rho \Omega^3 b \int_{0}^{R} c(r) \left( \frac{V_c + v_i(r)}{\Omega r}C_l(r) + C_d(r) \right) r^3dr
+\end{equation}
+
+\begin{equation}
+    Q = \frac{P}{\Omega}
+\end{equation}
+
+Cabe aquí definir la velocidad inducida y la relación que hay entre esta, el empuje y la potencia inducida, que es la necesaria para generar empuje \cite{blade}. Cuando se realiza un movimiento de subida, el aire perpendicular que pasa por la hélice posee una velocidad y adquiere una velocidad inducida en el mismo sentido. La potencia inducida no es más que el empuje multiplicado por dicha velocidad inducida:
+%http://www.aerodynamics4students.com/propulsion/blade-element-rotor-theory.php
+
+\begin{equation}
+    P_i = T v_i
+\end{equation}
+
+Además, la potencia que hace que el rotor puede moverse (desplazarse) a una velocidad $V_c$ se relaciona con el empuje de la forma:
+
+\begin{equation}
+    P_c = T V_c
+\end{equation}
+
+Es por ello que la potencia total necesaria para generar empuje y subir queda como:
+
+\begin{equation}
+    P = T (V_c+v_i)
+\end{equation}
+
+Después de haber introducido la velocidad inducida y asumiendo las consideraciones expuestas a continuación, se procede al calculo final del empuje y de la potencia en vuelo vertical:
+
+\begin{itemize}
+    \item Aerodinámica linear
+    \begin{equation}
+        C_l(r) = C_{l_{\alpha}} \alpha (r)
+    \end{equation}
+    \item Cuerda constante
+    \begin{equation}
+        c(r) = constante
+    \end{equation}
+    \item Ángulo de paso constante
+    \begin{equation}
+        \theta (r) = \theta_0 = constante
+    \end{equation}    
+    \item Flujo constante
+    \begin{equation}
+        v_i (r) = constante
+    \end{equation}      
+\end{itemize}
+
+El empuje queda como:
+
+\begin{equation}
+    T = \frac{1}{2} \rho \Omega^2 b \int_{0}^{R}  c r^2 C_{l_{\alpha}} \left( \theta_0 - \frac{V_c + v_i}{\Omega r} \right) dr = \frac{1}{2} \rho \Omega^2 R^3 b c C_{l_{\alpha}} \left( \frac{\theta_0}{3} - \frac{V_c + v_i}{2\Omega R} \right)
+\end{equation}
+
+Considerando la velocidad inducida como resultado de la cantidad de movimiento:
+
+\begin{equation}
+    v_i = - \frac{V_c}{2} + \sqrt{\frac{V_c^2}{4}+\frac{T}{2\rho A}}
+\end{equation}
+
+El empuje queda como: 
+
+\begin{equation}
+    T = \rho A (\Omega R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right]
+\end{equation}
+
+Siendo $k$ y $\lambda_c$:
+
+\begin{equation}
+    k = \frac{bcC_{l_{\alpha}}}{4\pi R}
+\end{equation}
+\begin{equation}
+    \lambda_c = \frac{ V_c}{(\Omega R)}
+\end{equation}
+
+Adicionalmente, definiendo la resistencia $C_{d_{0}}$ de la pala al 70\% de la misma se obtiene la potencia \cite{Valen}:
+
+\begin{equation}
+    P = \frac{1}{2}\rho \Omega^3 b \int_{0}^{R} c \left( \frac{V_c + v_i}{\Omega r}C_{l_{\alpha}} \left( \theta_0 - \frac{V_c + v_i}{\Omega r} \right) + C_{d_{0}} \right) r^3 dr
+\end{equation}
+
+Considerando la velocidad inducida definida anteriormente como resultado de la cantidad de movimiento, la potencia queda como:
+
+\begin{equation}
+    P = T \left(\frac{1}{2}V_c+\sqrt{\frac{1}{4}V_c^2+\frac{T}{2 \rho A}}\right)+\frac{1}{8} \rho \Omega^3 R^4 b c C_{d_{0}}
+\end{equation}
+
+Y finalmente el torque como:
+
+\begin{equation}
+    Q = \frac{P}{\Omega};
+\end{equation}
+
+%%%%%%%%%%%%%%%
+%Se deben de tener en cuenta algunas suposiciones e hipótesis para poder desarrollar la herramienta.
+%\begin{itemize}
+%    \item No se tendrán en cuenta el viento
+%    \item No se tendrá en cuenta el torque aerodinámico. Es decir, las %fuerzas laterales
+%    \item Se aplican las ecuaciones reales
+%    \item 
+%\end{itemize}
+%%%%%%%%%%%%%%%%
+%Una vez definidas las suposiciones e hipótesis se procede a realizar el desarrollo de cada módulo.
+
+
+
+
+\section{Dinámica del sólido rígido}
+
+De este módulo salen las variables de posición, velocidad lineal, actitud, y de velocidad angular. Para ello simplemente se integran y se introducen en el código Dinamica, y tras una serie de cálculos, que se detallarán a continuación, se obtienen la velocidad lineal, la aceleración lineal, la derivada de los ángulos de Euler, y la aceleración angular. Cabe mencionar que se realimenta también $\rho$, que obedece al modelo de atmósfera teórica ISA \cite{rar2}.
+%pdf de manuel
+
+\subsection{Velocidad lineal}
+
+Para calcular la velocidad lineal simplemente se hace uso del bloque integrador y se obtiene directamente por integración numérica.
+
+\subsection{Aceleración lineal}
+
+Para la aceleración lineal se deben realizar una serie de cálculos que tienen en cuenta las fuerzas de los rotores, la fuerza de resistencia del aire perpendicular al dron, debido al movimiento de este, y la aceleración de la gravedad.\\
+
+La aceleración lineal no es más que el resultado de las fuerzas resultantes divida entre la masa del dron. Por ello, la ecuación de esta aceleración queda como:
+
+\begin{equation}
+    \Vec{a_B} = \frac{1}{m \Vec{R_B} (\Vec{F}+\Vec{F_{aero}})} + \Vec{g}
+\end{equation}
+
+Definiendo:
+
+\begin{equation}
+\Vec{F} =
+\begin{bmatrix}
+F_X & F_Y & F_Z
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+    \Vec{F_{aero}} = -\frac{1}{2}\rho f \Vec{V}
+\end{equation}
+
+\begin{equation}
+\Vec{V} =
+\begin{bmatrix}
+V_X & V_Y & V_Z
+\end{bmatrix}
+\end{equation}
+
+%\section{Sistemas de referencia}
+%Matrices de giro
+%A lo mejor poner sistemas de coordenadas y poner algunos cambios necesarios.\\
+
+En cuanto a la matriz de rotación $R_B$, esta se utiliza para pasar de un sistema de coordenadas a otro. Concretamente para pasar de ejes cuerpo a ejes inerciales, y tener la aceleración lineal referenciada desde los ejes inerciales. Es decir, la Tierra. En esta aplicación, los ejes inerciales son los ejes topocéntricos, que no son más que el punto desde donde comienza el dron a desplazarse. El dron lleva consigo un par de sistemas de referencia importantes, los ejes cuerpo y los ejes estabilidad. Los ángulos de Euler se definen como los ángulos formados entre los ejes cuerpo respecto a los ejes de estabilidad, que se mantienen con la misma actitud durante todo el vuelo, suponiendo Tierra plana. En la Figura \ref{Figure:ejesss} se muestra un esquema de lo explicado.\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Fotos/Anexos/ejes.png}
+    \caption{Ejes inerciales, ejes cuerpo, y ángulos de Euler \cite{rar2}}
+    \label{Figure:ejesss}
+\end{figure} %Habría que poner una imagen de un dron mejor, con sus ejes, y que salgan los ángulos de Euler.
+
+%pdf de manuel
+
+En cuanto a la matriz comentada, este proviene de la multiplicación de tres matrices \cite{dron}. Usando la notación c = cos y s = sen, queda como:
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://digibuo.uniovi.es/dspace/bitstream/10651/43461/3/TFG_Antu%C3%B1a_Herrero.pdf
+
+
+%sRoll=sin(Roll)\\
+%cRoll=cos(Roll)\\
+%tRoll=tan(Roll)\\
+%sPitch=sin(Pitch)\\
+%cPitch=cos(Pitch)\\
+%tPitch=tan(Pitch)\\
+%sYaw=sin(Yaw)\\
+%cYaw=cos(Yaw)\\
+%tYaw=tan(Yaw)
+
+\begin{equation}
+R_B = R_{\phi} R_{\theta} R_{\psi} = 
+\begin{bmatrix}
+1 & 0 & 0\\
+0 & c\phi & s\phi\\
+0 & -s\phi & c\phi
+\end{bmatrix}
+\begin{bmatrix}
+c\theta & 0 & -s\theta\\
+0 & 1 & 0\\
+s\theta & -s\phi & c\phi
+\end{bmatrix}
+\begin{bmatrix}
+c\psi & s\psi & 0\\
+-s\psi & c\psi & 0\\
+0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+R_B = 
+\begin{bmatrix}
+c\theta c\psi & s\phi s\theta c\psi-c\phi s\psi & c\phi s\theta c\psi+s\phi s\psi\\
+c\theta s\psi & s\phi s\theta s\psi+c\phi c\psi & c\phi s\theta s\psi-s\phi c\psi\\
+-s\theta & s\phi c\theta & c\phi c\theta
+\end{bmatrix}    
+\end{equation}
+
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/http://www.ritravvenlab.com/uploads/1/1/8/4/118484574/ferry.pdf
+
+\subsection{Aceleración angular}
+
+En el cálculo de la aceleración se debe tener en cuenta la inercia, el torque generado por cada ángulo de Euler, el torque de resistencia y la velocidad angular.\\
+
+%Inercia
+Para el calculo de la inercia, únicamente se obtienen los valores del dron escogido en el estudio de mercado.
+
+\begin{equation}
+I = 
+\begin{bmatrix}
+I_{xx} & I_{xy} & I_{xz} \\
+-I_{xy} & I_{yy} &  I_{yz} \\
+-I_{xz} & -I_{yz} & I_{zz}
+\end{bmatrix}
+\end{equation}
+
+%LA inercia la defino de las dos formas, calculada y dada. Ya despues en función de mercado elijo una u otra
+%Para el calculo de la inercia se utiliza las masa de los rotores, que es la que genera momento, porque la masa central se considera como una masa puntual, y se deprecian las inercias en los planos Ixy, Ixz, Iyz, al ser el dron completamente balanceado [].
+
+%\begin{equation}
+%    I_{xx} = I_{yy} = 2 \cdot m_r \cdot L^2
+%\end{equation}
+
+%\begin{equation}
+%    I_{zz} =  4 \cdot m_r \cdot L^2
+%\end{equation}
+
+El torque generado por cada ángulo de Euler llega de bloques anteriores, que se explican a continuación. El torque de resistencia es nulo en este documento, al no realizar desplazamientos ni giros a altas velocidades. Y finalmente se obtiene la velocidad angular del bloque integrador.\\
+%Fin inercia
+
+La aceleración angular se puede definir como:
+
+\begin{equation}
+    \Vec{\alpha_B} = \Vec{I^{-1}} \times (\Vec{\tau_{RPY}} + \Vec{\tau_{aero}} - \Vec{\Omega_B} \cdot (\Vec{I} \times \Omega_B))
+\end{equation}
+
+Se definen las variables de esta ecuación, empezando por $\Vec{I^{-1}}$, que es simplemente la inversa de la matriz de Inercia. A continuación el torque generado por cada ángulo de Euler:
+
+\begin{equation}
+\Vec{\tau_{RPY}} = 
+\begin{bmatrix}
+\tau_{\phi} & \tau_{\theta} & \tau_{\psi} \\
+\end{bmatrix}    
+\end{equation}
+
+Definiendo finalmente la velocidad angular, proveniente de la integración de los ángulos de Euler, como: 
+
+\begin{equation}
+\Vec{\Omega} =
+\begin{bmatrix}
+\Omega_x & \Omega_y & \Omega_z
+\end{bmatrix}
+\end{equation}
+
+\subsection{Derivadas de los ángulos de Euler}
+
+Para calcular las derivadas de los ángulos de Euler se debe conocer la velocidad angular y una matriz que simplemente relaciona los ángulos de Euler con la velocidad angular, la matriz de Euler.\\ 
+
+La ecuación que define esta derivada es:
+
+\begin{equation}
+\Dot{\Vec{\eta_p}} = \Vec{W_n^{-1}} \times \Omega_B
+\end{equation}
+
+Que proviene de la ecuación:
+
+\begin{equation}
+\Vec{\Omega_B} = W_{\eta} \times \Dot{\Vec{\eta_p}}
+\end{equation}
+
+Que desarrollada queda como:
+
+\begin{equation}
+\begin{bmatrix}
+p\\
+q \\
+r
+\end{bmatrix}
+= 
+\begin{bmatrix}
+1 & 0 & -s\theta \\
+0 & c\phi &s\phi c\theta \\
+0 & -s\phi & c\phi c\theta
+\end{bmatrix}
+\begin{bmatrix}
+\Dot{\phi} \\
+\Dot{\theta} \\
+\Dot{\psi}
+\end{bmatrix}
+\end{equation}
+
+Haciendo la inversa de la Matriz $W_{\eta}$:
+
+\begin{equation}
+W_{\eta}^{-1} = 
+\begin{bmatrix}
+1 & s\phi tg \theta & c\phi tg\theta \\
+0 & c\phi & -s\phi \\
+0 & s\phi sec\theta & c\phi sec\theta
+\end{bmatrix}
+\end{equation}
+
+Y la velocidad angular, que se definió en el apartado anterior.
+
+
+
+
+
+
+
+
+
+\subsection{Generación de Fuerzas y Momentos}
+
+En este bloque se busca hacer la suma de las fuerzas y momentos generados por los rotores. Para ello, únicamente se hace una suma vectorial de las fuerzas, y se calcula el torque resultante sumando los torques en el eje $Z$ y multiplicando el torque que genera cada rotor por la distancia del brazo para obtener los momentos en los ejes $X$ e $Y$. Todo esto teniendo en cuenta que un rotor gira en el mismo sentido que el que está en la diagonal, y en sentido contrario a los consecutivos.
+
+\begin{equation}
+    \Vec{F_{res}} = \Vec{F_1} + \Vec{F_2} + \Vec{F_3} + \Vec{F_4}
+\end{equation}
+
+\begin{equation}
+    \Vec{\tau_{res}} = \Vec{\tau_1} - \Vec{\tau_2} + \Vec{\tau_3} - \Vec{\tau_4} + \Vec{L_1} \cdot \Vec{F_1} + \Vec{L_2} \cdot \Vec{F_2} +  \Vec{L_3} \cdot \Vec{F_3} +  \Vec{L_4} \cdot \Vec{F_4}
+\end{equation}
+
+Siendo $\Vec{L_1}$, $\Vec{L_2}$, $\Vec{L_3}$ y $\Vec{L_4}$:
+
+\begin{equation}
+\Vec{L_1} = 
+\begin{bmatrix}
+L & 0 & 0\\
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+\Vec{L_2} = 
+\begin{bmatrix}
+0 & L & 0\\
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+\Vec{L_3} = 
+\begin{bmatrix}
+-L & 0 & 0\\
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+\Vec{L_4} = 
+\begin{bmatrix}
+0 & -L & 0\\
+\end{bmatrix}
+\end{equation}
+
+
+\subsection{Modelo Propulsivo}
+
+Del modelo propulsivo salen las fuerzas y el torque generado por cada rotor. El objetivo es calcularlos obteniendo el empuje y la potencia a partir de la velocidad de rotación de cada pala. Como entrada se tienen la rotación de cada pala, la velocidad lineal inercial, los ángulos de Euler y la densidad. Como se mencionó anteriormente, el calculo del torque es:
+
+\begin{equation}
+    \tau = \frac{P}{\Omega}
+\end{equation}
+
+Y la tracción se calcula como:
+
+\begin{equation}
+    T = \rho A (\Omega R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right]
+\end{equation}
+
+Conociendo: 
+
+\begin{equation}
+    \lambda_c = \frac{ V_c}{(\Omega R)}
+\end{equation}
+
+\begin{equation}
+    k = \frac{b c Cl_{\alpha}}{4 \pi R}
+\end{equation}
+\begin{equation}
+    A = \pi R^2
+\end{equation}
+
+Y la potencia como:
+
+\begin{equation}
+    P = T \left(\frac{1}{2}V_c+\sqrt{\frac{1}{4}V_c^2+\frac{T}{2 \rho A}}\right)+\frac{1}{8} \rho \Omega^3 R^4 b c C_{d_{0}}
+\end{equation}
+
+Para el calculo de $V_c$ simplemente se obtiene la tercera componente de la velocidad en ejes cuerpo, haciendo la conversión con la matriz de giro a la velocidad inercial de la forma:
+
+\begin{equation}
+\Vec{V_{xyz}} = 
+\begin{bmatrix}
+V_x & V_y & V_z
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+    \Vec{V_{xyz_{body}}} = \Vec{R_B^{-1}} \Vec{V_{xyz}}
+\end{equation}
+
+\begin{equation}
+    V_c = V_{xyz_{body}}(3);
+\end{equation}
+
+Obviamente, como hay cuatro hélices, cada rotor tendrá una velocidad independiente (no tienen por qué ser iguales), por lo tanto han de hacer los cálculos de empuje y potencia para cada uno, con un total de 8 ecuaciones.
+
+\subsection{Control de actuadores}
+
+El control de actuadores queda explicado en el Anexo \ref{Anexo.controlador}. Aun así, para seguir el hilo del desarrollo, se debe comentar que la entrada a este módulo es la $\Omega$ de referencia, a la cual se le aplica un retraso debido a que los rotores tardan unas décimas de segundo en responder a la entrada. Como salida se obtiene la velocidad real de rotación de cada rotor. 
+
+
+\section{Control FeedForward}
+
+En este bloque se pretende calcular la velocidad de rotación que cada hélice debería llevar para satisfacer el empuje y los ángulos de Euler de referencia. Para ello se usa la matriz $M$. Esta matriz puede usarse de dos formas, de forma ideal, usando $b$ y $K_{\tau}$, o de forma real, calculando un parámetro por el cual se relacionan estas dos variables, solo que se calcula para hacer el modelo más realista \cite{rar2}.\\
+%pdf manuel
+
+Se muestra en primer lugar la relación que tienen las fuerzas de cada rotor con la tracción y el torque proporcionado por cada ángulo:
+
+\begin{equation}
+\begin{bmatrix}
+T  \\
+\tau_{\phi} \\
+\tau_{\theta} \\
+\tau_{\psi}
+\end{bmatrix}
+= 
+\begin{bmatrix}
+1 & 1 & 1 & 1 \\
+0 & L & 0 & -L \\
+-L & 0 & L & 0 \\
+\frac{K_t}{b} & -\frac{K_t}{b} & \frac{K_t}{b} & -\frac{K_t}{b}
+\end{bmatrix}
+\begin{bmatrix}
+F_1 \\
+F_2 \\
+F_3 \\
+F_4
+\end{bmatrix}
+\end{equation}
+
+Se invierte el problema para obtener la fuerza de cada rotor necesario para obtener como referencia el empuje y el torque:
+
+\begin{equation}
+\begin{bmatrix}
+F_1^{ref}  \\
+F_2^{ref}  \\
+F_3^{ref}  \\
+F_4^{ref} 
+\end{bmatrix}
+= 
+\begin{bmatrix}
+\frac{1}{4} & 0 & -\frac{1}{2L} & \frac{b}{4K_t} \\
+\frac{1}{4} & \frac{1}{2L} & 0 & -\frac{b}{4K_t} \\
+\frac{1}{4} & 0 & \frac{1}{2L} & \frac{b}{4K_t} \\
+\frac{1}{4} & -\frac{1}{2L} & 0 & -\frac{b}{4K_t}
+\end{bmatrix}
+\begin{bmatrix}
+T^{ref}  \\
+\tau_{\phi}^{ref} \\
+\tau_{\theta}^{ref} \\
+\tau_{\psi}^{ref}
+\end{bmatrix}
+\end{equation}
+
+Así, se calcularía la velocidad de referencia como:
+
+\begin{equation}
+    \Omega_i^{ref} = \sqrt{\frac{1}{b}F_i^{ref}}
+\end{equation}
+
+El caso es que en este proyecto se están usando ecuaciones reales, por lo que se propone el cálculo de una nueva variable que hace que ahora el empuje dependa del torque y no de $\Omega$.
+
+%Se calcula prop, se calcula T de referencia con las entradas con la matriz M, se calculan las w de referencia.
+
+\subsection{Calculo de parámetro $prop$}
+
+Este parámetro es el que sustituye a $b$ y a $K_{\tau}$, y se calcula en hovering, es decir, cuando la aeronave se mantiene estable en una altura, y a nivel del mar. Para su cálculo se comienza primero la ecuación del empuje \cite{chavale}:
+%pdf de la gente que me dije para hacer lo de prop
+%si no había otro pdf por ahi que lo hacia tmabien
+
+\begin{equation}
+    T = \rho A (\Omega R)^2 \left[\frac{k^2}{8} \left(-1+\sqrt{1+\frac{4}{k} \left(\frac{4}{3}\theta_0+\frac{\lambda_c^2}{k}-\lambda_c\right)}\right)^2-\frac{\lambda_c^2}{2}\right]
+\end{equation}
+
+donde 
+
+\begin{equation}
+    \lambda_c = \frac{ V_c}{(\Omega R)}
+\end{equation}
+
+Suponiendo hovering (V$_c$ = 0) y despejando $\Omega$:
+%Da igual el valor que le des a T, porque al final es la relación con tau
+
+\begin{equation}
+    (\Omega R)^2 = \frac{T}{\rho A \left[ \frac{k^2}{8}\left( -1 + \sqrt{1 + \frac{4}{k}\left( \frac{4}{3}\theta_0\right)} \right) \right]} 
+    \end{equation}
+
+\begin{equation}
+    \Omega = \frac{\sqrt{(\Omega R)^2}}{R}
+\end{equation}
+
+\begin{equation}
+    F_{\Omega} = \rho A (\Omega R)^2 \left[ \frac{k^2}{8}\left( -1 + \sqrt{1 + \frac{4}{k}\left( \frac{4}{3}\theta_0\right)} \right) \right]
+\end{equation}
+
+\begin{equation}
+    \tau_{\Omega} = \frac{F_{\Omega} \sqrt{\frac{F_{\Omega}}{2 \rho A}}+\frac{1}{8} \rho \Omega^3 R^4 b c C_{d_{0}}}{\Omega}
+\end{equation}
+
+\begin{equation}
+    prop = \frac{F_{\Omega}}{\tau_{\Omega}}
+\end{equation}
+
+El valor de $prop$ se obtiene definiendo el empuje, que puede tener cualquier valor al ser $prop$ solamente una relación entre el torque del Yaw y el empuje, de la forma:
+
+\begin{equation}
+    F_{\Omega} =  prop \cdot \tau_{\Omega}
+\end{equation}
+
+Cuando se tiene $prop$, se calcula la fuerza de referencia con:
+
+\begin{equation}
+\begin{bmatrix}
+F_1^{ref}  \\
+F_2^{ref}  \\
+F_3^{ref}  \\
+F_4^{ref} 
+\end{bmatrix}
+= 
+\begin{bmatrix}
+\frac{1}{4} & 0 & -\frac{1}{2L} & \frac{prop}{4} \\
+\frac{1}{4} & \frac{1}{2L} & 0 & -\frac{prop}{4} \\
+\frac{1}{4} & 0 & \frac{1}{2L} & \frac{prop}{4} \\
+\frac{1}{4} & -\frac{1}{2L} & 0 & -\frac{prop}{4}
+\end{bmatrix}
+=
+\begin{bmatrix}
+T^{ref}  \\
+\tau_{\phi}^{ref} \\
+\tau_{\theta}^{ref} \\
+\tau_{\psi}^{ref}
+\end{bmatrix}
+\end{equation}
+
+Finalmente, se calcula la $\Omega$ de referencia como:
+
+\begin{equation}
+    \Omega_{ref} = \frac{  \sqrt{ \frac{F_{ref}}{\rho A  \left[ \frac{k^2}{8}\left( -1 + \sqrt{1 + \frac{4}{k}\left( \frac{4}{3}\theta_0\right)} \right) \right] }}}{R}  
+\end{equation}
+
+\section{Controlador de RP}
+
+En este apartado no se usa ninguna función, aun así se introduce el bloque a modo de introducción para el Anexo \ref{Anexo.controlador}, donde se desarrollará por completo. Y es que en este bloque se dan como entrada el Roll, Pitch y Yaw de referencia y se realimentan estos ángulos en cada momento para poder realizar un PID.\\
+
+Según la velocidad con la que gire cada rotor, se consigue un movimiento u otro. En la Figura \ref{Figure:ejess} se muestra un esquema de las distintas combinaciones y su movimiento resultante.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Fotos/Anexos/mov.png}
+    \caption{Esquema del movimiento del dron según la rotación de sus rotores \cite{rar3}}
+    \label{Figure:ejess}
+\end{figure}
+%pdf diapositivas manuel
+
+
+\section{Fz}
+
+El controlador de la altura del dron es el siguiente en el control tipo cascada. En este bloque entran la altura de referencia y se realimenta con $Z$ y Roll, Pitch y Yaw en cada instante. Se realiza el control de la altura con un PID, explicado en el Anexo \ref{Anexo.controlador}. Al salir este se encuentra con la función Fz, que trata de proyectar la fuerza en $Z$ de referencia obtenida del controlador al empuje que debe ejercer cada rotor para mantenerse en la altura deseada. Esto es porque la Fz está en ejes inerciales, y es la fuerza que tiene que mantener el dron para mantenerse estable. Si el dron esta estabilizado (Roll y Pitch nulos), el empuje y la fuerza en $Z$ coinciden. Pero si el dron está inclinado, el empuje necesario aumenta debido a que ahora el empuje se debe distribuir entre el avance y la estabilidad en el eje $Z$. Simplemente se aplica la matriz de giro de nuevo:
+
+\begin{equation}
+\begin{bmatrix}
+F_X \\
+F_Y \\
+F_Z
+\end{bmatrix}
+=
+\begin{bmatrix}
+c\theta c\psi & s\phi s\theta c\psi-c\phi s\psi & c\phi s\theta c\psi+s\phi s\psi\\
+c\theta s\psi & s\phi s\theta s\psi+c\phi c\psi & c\phi s\theta s\psi-s\phi c\psi\\
+-s\theta & s\phi c\theta & c\phi c\theta
+\end{bmatrix}
+= 
+\begin{bmatrix}
+0 \\
+0\\
+T
+\end{bmatrix}
+\end{equation}
+
+Y finalmente, el elemento no nulo que depende de $Z$ queda:
+
+\begin{equation}
+    T^{ref} = \frac{1}{c\phi c\theta} F_Z^{ref}
+\end{equation}
+
+\section{Fxy}
+%Mirar diapositivas de Manuel, saturación de los angulos
+%Aqui basicamente sacas RPY para que el dron siga las referencias de X e Y
+%Basicamente son las fuerzas del empuje proyectadas. Y el controlador en Z ya tiene el empuje minimo para que se quede volando. Al final la suma de estas tres componentes es lo que hace que el dron se mueva pero se mantenga de forma estable.
+%la velocidad viene determinada por la fuerza, que a su vez viene determinada por las revoluciones
+A grandes rasgos, en el bloque que incluye esta función entran la posición de referencia ($X$ e $Y$), la posición y los ángulos de Euler en ese instante, y salen el Roll y el Pitch de referencia. De forma que se obtienen los ángulos de referencia necesarios para satisfacer la posición de referencia. También se usa un PID para llevar a cabo el control, y su desarrollo se encuentra en el Anexo \ref{Anexo.controlador}.\\
+
+En esta función se busca relacionar los ángulos necesarios para proporcionar las fuerzas de referencia en cada eje ($X$ e $Y$). El concepto es parecido al aplicado en Fz. 
+
+\begin{equation}
+\begin{bmatrix}
+F_X \\
+F_Y \\
+F_Z
+\end{bmatrix}
+=
+\begin{bmatrix}
+c\theta c\psi & s\phi s\theta c\psi-c\phi s\psi & c\phi s\theta c\psi+s\phi s\psi\\
+c\theta s\psi & s\phi s\theta s\psi+c\phi c\psi & c\phi s\theta s\psi-s\phi c\psi\\
+-s\theta & s\phi c\theta & c\phi c\theta
+\end{bmatrix}
+= 
+\begin{bmatrix}
+0 \\
+0\\
+T
+\end{bmatrix}
+\end{equation}
+
+
+\begin{equation}
+    u_X = \frac{F_X}{T} = c\phi s\theta c\psi+s\phi s\psi
+\end{equation}
+
+\begin{equation}
+    u_Y = \frac{F_Y}{T} = c\phi s\theta s\psi - s\phi c\psi
+\end{equation}
+
+Después de definir $u_X$ y $u_Y$ se saturan los ángulos. De forma que la fuerza en un eje nunca sea mayor al 60\% de la fuerza necesaria para mantener la aeronave en la altura de referencia.\\
+
+Finalmente se despeja en este sistema de ecuaciones para obtener el Roll y el Pitch de referencia.
+
+\begin{equation}
+s\phi^{ref} = s\psi u_X - c\psi u_Y
+\end{equation}
+
+\begin{equation}
+s\theta^{ref} = \frac{c\psi u_X+s\psi u_Y}{c\phi^{ref}}
+\end{equation}
+
+\begin{equation}
+\phi^{ref} = \arcsin(s\phi^{ref})
+\end{equation}
+
+\begin{equation}
+\theta_{ref} = \arcsin(s\theta^{ref})
+\end{equation}
+
+\section{Trayectoria}
+
+En este módulo la única entrada es el tiempo, y las salidas son $X_{ref}$, $Y_{ref}$, $Z_{ref}$ y $Yaw_{ref}$. Aquí se puede definir la trayectoria que se desee. Simplemente se han de definir los parámetros de la geometría en cada eje, y tener en cuenta que se define la velocidad, y definiendo la distancia, se puede conocer el tiempo que tarda el dron en realizar una misión completa al no haber viento ni perturbaciones. 
+
+\section{Gráficos}
+
+El script de los gráficos es el último en ejecutarse. El procedimiento para simular una trayectoria sería: establecer la trayectoria en su script, definir el tiempo de simulación (acorde a la trayectoria) y ejecutar la simulación en Simulink, una vez finalizada se debe ejecutar el código de los gráficos según el modelo que se haya escogido, desarrollado uno por uno en Implementación.

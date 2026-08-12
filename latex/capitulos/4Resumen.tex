@@ -1,0 +1,11 @@
+Este proyecto describe una herramienta informática desarrollada que engloba las distintas partes requeridas para el diseño de un simulador de trayectorias para un cuadricóptero.\\
+
+El TFG, que será redactado de acuerdo con las directrices de la norma UNE 157001, abarcará tanto una parte teórica sobre la materia, como una parte práctica mediante la aplicación de los conceptos al problema. Concretamente, la puesta en práctica consiste en un sistema secuencial en el que participan distintos módulos dentro de la herramienta, partiendo desde la generación de una trayectoria de referencia, y acabando con la adaptación del multirrotor a la misma y la obtención de todos los datos cinemáticos y dinámicos recopilados durante el recorrido.\\
+
+El proyecto se compone de una descripción preliminar del mismo donde se recoge un esquema interno del funcionamiento del programa informático desarrollado. Dicho diagrama se compone de distintos bloques que funcionan de forma secuencial, desde el más bajo nivel, como son los rotores, hasta el más alto, que es la posición del multirrotor. Se parte de un bloque que aporta las coordenadas de referencia, seguido de otro bloque que obtiene las respuestas de los controladores, seguidamente se llega a otro subsistema que calcula la rotación necesaria de cada rotor, seguido del cálculo de las fuerzas y momentos generados por los rotores, y finalmente se aplican estas fuerzas a la dinámica del multirrotor para obtener los datos pertinentes.\\
+
+Para conocer a fondo todo el procedimiento llevado a cabo para crear la herramienta, a la misma vez que se van realizando las validaciones, la forma de proceder con el documento se basa en la adición de los módulos paso a paso, de forma que se comenzará con la dinámica de la aeronave, modificando en cada paso las entradas de referencia hasta llegar a obtener como referencia las coordenadas.
+
+%En este documento se va a desarrollar .... en MATLAB y Simulink.\\
+
+%Se utilizará un controlador tipo cascada para el control completo de la aeronave, que irá desde el control de los rotores, pasando por el control de los ángulos de Euler, hasta llegar al control de la posición de la aeronave.\\

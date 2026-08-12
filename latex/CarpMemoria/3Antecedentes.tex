@@ -1,0 +1,97 @@
+La motivación de este trabajo se basa en el crecimiento significativo de los UAV en los últimos años y las perspectivas de un mayor crecimiento en el futuro. Este auge ha sido impulsado por la reducción de costos de los sistemas electrónicos y la accesibilidad a tecnologías avanzadas. Esta situación ha dado lugar a que más empresas, incluso de pequeño tamaño, se adentren en la creación de UAVs y compitan con las grandes compañías establecidas en el mercado \cite{UAV}.\\
+%https://valenciacars.blogspot.com/2023/01/vehiculos-aereos-no-tripulados-uav.2028-mercado.html \\
+
+Además, es importante tener en cuenta que los UAVs también plantean desafíos en términos de seguridad, ya que pueden ser utilizados tanto para fines pacíficos como para aplicaciones potencialmente peligrosas, incluso en situaciones militares. Esto resalta la importancia de contar con herramientas y tecnologías adecuadas para el diseño, control y simulación de estos dispositivos.\\
+
+En este contexto, el motivo de este trabajo surge con el objetivo de dotar a la Escuela Superior de Ingeniería de la capacidad de diseñar y desarrollar su propio dron. Este documento detalla el proceso paso a paso para crear una herramienta informática que permita simular trayectorias de un cuadricóptero, abarcando aspectos como la dinámica y el control del dron, la generación de trayectorias y los sensores necesarios para su funcionamiento. La herramienta resultante podría luego ser traducida a un código de programación adecuado para su implementación en una placa base.\\
+
+Con este enfoque, se busca aprovechar el crecimiento de los UAVs y la necesidad de contar con soluciones de diseño y control personalizadas, brindando a la Escuela superior de ingeniería la capacidad de desarrollar su propio dron y posicionarse en el ámbito de la ingeniería aeroespacial de vanguardia.\\
+
+%1 párrafo hablando sobre el inicio de los UAV (todos los tipos)
+
+En este contexto, es importante destacar el origen de los UAV y sus cambios a lo largo del tiempo y distintos contextos. Por ejemplo, en el caso de los globos de hidrógeno y de aire caliente en 1783, no se les refería específicamente como UAV debido a que el término aún no existía en ese periodo. Sin embargo, se puede reconocer que estos globos representaban una forma temprana de UAV, ya que no dependían de la presencia de una tripulación a bordo para volar \cite{Unmanned}.\\
+%https://www.britannica.com/technology/unmanned-aerial-vehicle , que sería: Guilmartin, John F.. "unmanned aerial vehicle". Encyclopedia Britannica, 15 Jun. 2023, https://www.britannica.com/technology/unmanned-aerial-vehicle. Accessed 17 June 2023.
+
+%2 párrafo hablando sobre cuando aparecieron los UAV multirrotor
+Si nos centramos en los UAV multirotores, podemos observar algunos hitos importantes en sus inicios. Un ejemplo de ello se remonta a 1907, cuando los hermanos Breguet-Richet desarrollaron la primera aeronave con alas giratorias \cite{Patrol}. Otro avance significativo fue realizado por Etienne Oehmichen en la década de 1920, quien diseñó un helicóptero con cuatro rotores y ocho hélices \cite{Bryan}. En 1923, el Dr. George de Bothezat e Ivan Jerome crearon un avión con seis rotores en forma de "X", utilizando dos hélices pequeñas para el empuje y control de desplazamiento \cite{Jakob}. En 1956, Convertawings diseñó un quadrotor que sirvió como prototipo para futuros helicópteros civiles y militares \cite{Gable}. Otro ejemplo es el Curtiss-Wright VZ-7, un avión VTOL desarrollado en 1958 para el ejército estadounidense, que controlaba el vuelo mediante el ajuste del empuje de sus cuatro hélices \cite{Hard}.\\ %todos de https://es.wikipedia.org/wiki/Cuadric%C3%B3ptero
+
+%https://blog.sandglasspatrol.com/quadcopter-steampunk-de-1907/
+%https://www.thisdayinaviation.com/4-1924/
+%https://es.rbth.com/technologias/86326-asi-volaba-pulpo-volador-disenador-georgui-bothezat
+%http://www.aviastar.org/helicopters_eng/convertawings.php
+%http://www.aviastar.org/helicopters_eng/curtiss_vz-7.php
+
+Con el desarrollo y perfeccionamiento de la tecnología de los drones, especialmente en el ámbito militar, se abrió el camino para su uso en aplicaciones no militares. En 2006, la Administración Federal de Aviación de los Estados Unidos emitió los primeros permisos comerciales para el uso de drones, lo que marcó un hito importante en la historia de los drones comerciales \cite{Chloe}.\\
+%https://elmercantil.com/2020/10/24/como-los-drones-han-superado-a-regreso-al-futuro/#:~:text=El%20primer%20dron%20del%20mundo,los%20primeros%20drones%20del%20mundo.&text=dron%20del%20mundo-,En%201907%2C%20los%20hermanos%20Jacques%20y%20Louis%20Br%C3%A9guet%20desarrollaron%20el,los%20primeros%20drones%20del%20mundo.
+
+Este acontecimiento despertó el interés de empresas de diversos sectores, que comenzaron a explorar las posibilidades que los drones ofrecían en términos de innovación y eficiencia. Un ejemplo destacado es la compañía francesa Parrot, que en 2010 lanzó al mercado el primer dron controlado mediante wifi y smartphone, abriendo así nuevas oportunidades en el ámbito de la aviación civil. El Parrot es el precursor de los multirrotores actuales \cite{Chloe}.\\ %Igual que el parrafo anterior
+
+%3 párrafo actualidad de los multirrotores, uso
+En la actualidad, los UAV multirrotor tienen una amplia gama de aplicaciones civiles que han demostrado su utilidad en diversas industrias. Algunos de los usos más comunes incluyen: fotografía, fotogrametría, inspección de infraestructuras, agricultura de precisión, búsqueda y rescate, mercancías, vigilancia, etc.\\
+
+En el ámbito militar, los UAV multirrotores se han convertido en herramientas estratégicas para diversas misiones. Su capacidad de vuelo versátil, su capacidad de carga útil y su capacidad de realizar tareas de vigilancia y reconocimiento los hacen ideales para operaciones militares, así como su reducido coste. Tanto es así que, en la búsqueda de sistemas más avanzados, se está trabajando en el desarrollo de drones inteligentes y sistemas autónomos que puedan realizar tareas de manera independiente, sin necesidad de un piloto humano al mando. Estos drones autónomos están equipados con tecnologías como inteligencia artificial, aprendizaje automático y algoritmos sofisticados para tomar decisiones en tiempo real. Para diseñar, probar y optimizar el desempeño de estos sistemas autónomos, se utilizan herramientas de simulación de UAV. Estas herramientas permiten crear entornos virtuales donde se pueden probar diferentes escenarios y condiciones de vuelo, así como simular interacciones con el entorno y otros objetos.\\
+
+%4 párrafo sobre control de los UAV, [tesis céfiro]
+
+La simulación de sistemas ayuda a hacer ciertos análisis y estudios antes de aplicar los sistemas en hardware. De esta forma se eliminan muchos errores, no se pierde el tiempo realizando varios intentos, etc. En cuanto a la simulación del vuelo de un UAV, existen varias formas. La diferencia entre estos simuladores se basa en su complejidad y sus módulos. En cuanto a la complejidad se pueden tener en cuenta cosas como modelos más o menos precisos, viento, masa variable, sólido rígido o deformable, simetría, etc. En cuanto a los módulos, el esquema general de los simuladores siempre suele ser el mismo. La Universidad de Sevilla desarrolló el Céfiro \cite{Damian}, el cual es un UAV de ala fija de 23 kg. Además, se realizo una tesis \cite{Gavilan}, en la que se usaba un simulador que contaba con un sistema de guiado (y generador de trayectorias), un sistema de control, la dinámica del Céfiro, y un sistema de sensores.\\ %Bien
+%Poner diapositivas del cefiro y tesis de gavilan
+
+
+
+%5 párrafo sobre control de multirrotores en Matlab, Simulink y otros software. Poner diagrama de Manuel.
+
+%https://github.com/abhijitmajumdar/Quadcopter_simulator
+%https://github.com/bobzwik/Quadcopter_SimCon
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://arxiv.org/ftp/arxiv/papers/2202/2202.07021.pdf
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://www.mathworks.com/content/dam/mathworks/mathworks-dot-com/company/events/conferences/matlab-virtual-conference/2015/proceedings/introduction-to-simulink-quadcopter-simulation-and-control.pdf
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://repositorio.unican.es/xmlui/bitstream/handle/10902/23716/MutilevelHostCompiled.pdf?sequence=1
+%https://www.researchgate.net/publication/299771353_C_Architecture_for_UAV_Simulations
+%https://es.mathworks.com/videos/introduction-to-simulink-quadcopter-simulation-and-control-100476.html
+%https://www.youtube.com/watch?v=ThZCuSdya28
+%https://www.youtube.com/watch?v=fpJZSQmqDVk
+%https://www.youtube.com/watch?v=MGnG3wbbWYE
+%https://es.mathworks.com/help/aeroblks/quadcopter-project.html
+%https://es.mathworks.com/videos/pid-control-made-easy-81646.html
+%https://es.mathworks.com/videos/automatic-tuning-of-a-helicopter-flight-control-system-90590.html
+
+Este conjunto de sistemas es el que suele usar para realizar los simuladores, sea cual sea el entorno de programación en el que se desarrolle. Algunos de los entornos más usados son Python, C++, MATLAB y Simulink. En cuanto a Python se pueden encontrar distintos proyectos como \cite{Bod}, en el que se desarrolla un simulador de drones que posee módulos como la planta, el generador de trayectorias con waypoints, y el controlador, que contempla el control de la posición en $XYZ$ y velocidades en $XYZ$. O \cite{Ab}, que utiliza el espacio de estados para realizar el control. Con C++ es Peter Zipfel \cite{Peter} quién desarrolla la arquitectura de un simulador de UAV en C++. También es posible encontrar proyectos realizados en ROS, que es el lenguaje de programación por excelencia aplicado a sistemas robóticos. En \cite{Javi} se desarrolla un proyecto en el cual se usa ROS para un ArduCopter.\\%Bien
+
+%https://github.com/bobzwik/Quadcopter\_SimCon
+%https://github.com/abhijitmajumdar/Quadcopter\_simulator
+%https://www.researchgate.net/publication/299771353_C_Architecture_for_UAV_Simulations
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://repositorio.unican.es/xmlui/bitstream/handle/10902/23716/MutilevelHostCompiled.pdf?sequence=1
+
+C++ es uno de los entornos que se usan para implementar en Arduino. Sin embargo, como muchos, es un entorno de programación menos visual que MATLAB y Simulink. En este último es posible conectar los módulos necesarios a modo de algoritmo para llevar a cabo la misma tarea que en C++, pero de forma más ordenada y visual, permitiendo realizar una distribución de sistemas modular fácil de visualizar y comprender. El uso conjunto de MATLAB y Simulink, en las que se pueden combinar las líneas de código para funciones (en MATLAB) y los bloques con las entradas y salidas (en Simulink), permite un esquema mucho más ordenado que si se realizasen únicamente en uno de los dos entornos.\\%Bien
+
+En Simulink existen bloques predefinidos con los cuales se puede crear un simulador de drones. Este bloque se conoce como UAV Toolbox. El problema de estos bloques es que limitan bastante el problema y actúan como caja negra. Aun así, es posible realizar una primera estimación con ellos. Sin embargo, en la página oficial de MathWorks se encuentran distintos ejemplos creados por profesionales de MathWorks o por los propios usuarios. Por ejemplo, en \cite{Aero} se muestra un proyecto sobre la simulación 3D de un cuadricóptero. En él se muestra un proyecto completo en Simulink, donde se han usado bloques internos de MATLAB del bloque UAV Toolbox y Aerospace Blockset, y dando unos waypoints el dron sigue la trayectoria. En \cite{Plan} se muestran distintos bloques de MATLAB preparados para simular con waypoints varios tipos de UAV, destacando los multirrotores y los de ala fija. Existen proyectos como \cite{Abid}, o \cite{Arnau}, donde desarrollan la creación de un simulador completo con guiado, control, planta y sensores. Incluso entran en la electrónica del cuadricóptero.\\ %
+
+%https://es.mathworks.com/help/aeroblks/quadcopter-project.html\\
+%https://es.mathworks.com/help/uav/planning-and-control.html
+
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://harikrishnansuresh.github.io/assets/quadcopter_control_project_report.pdf
+%chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://upcommons.upc.edu/bitstream/handle/2117/99817/TFM_Marti_POMES.pdf?sequence=1&isAllowed=y
+
+%2.Estado del arte: Realiza una revisión de literatura sobre investigaciones previas que hayan abordado el tema de simulación de trayectorias para cuadricópteros utilizando MATLAB y Simulink. Menciona los enfoques, técnicas y herramientas utilizadas por otros investigadores.
+Es usual que todos estos simuladores utilicen ecuaciones complejas para desarrollar la planta completa del dron. Su compresión y desarrollo es una tarea tediosa, pues realmente no se llega a diferenciar claramente cual es el camino natural del control del dron, que parte desde la referencia que quiere tomar, pasando por el movimiento de las hélices necesario para adoptar la trayectoria y la posición, velocidad y aceleración que adquiere el dron al tratar de adaptarse a ella. Es por eso que en este proyecto se propone un desarrollo más claro e intuitivo.\\ %Bien
+
+%Es usual que los entornos usen ecuaciones complejas que relacionen todas las variables y parámetros para obtener un resultado lo más parecido a la realidad. En este proyecto se plantea un proceso diferente, que sea mucho más visual y comprensible. Se propone dar como entrada la posición en XYZ y la guiñada, con la cual es calcularían la tracción y ángulos de Euler de referencia con tal de obtener las revoluciones necesarias de cada rotor para cumplir con dichas referencias. Para posteriormente calcular todas las fuerzas y momentos con la intención de conocer la posición, velocidades y ángulos de Euler en cada instante. Este procedimiento se basa en el cálculo de fuerzas y momentos aplicados sobre el dron, usando únicamente las palas de las hélices y la interacción del cuerpo con el aire.????\\
+
+%3.Herramientas existentes: Describe las herramientas de simulación disponibles actualmente en el mercado para cuadricópteros y menciona sus características principales. Destaca si existen herramientas basadas en MATLAB y Simulink y cómo se diferencian de tu enfoque.
+
+%4.Limitaciones de las herramientas existentes: Discute las limitaciones o carencias que has identificado en las herramientas de simulación existentes y cómo tu trabajo pretende superar o mejorar esas limitaciones.
+%5.Contribución del trabajo: Explica en qué se diferencia tu herramienta de simulación propuesta en comparación con las existentes. Destaca las ventajas y los aspectos innovadores que aporta tu enfoque
+
+El proyecto se basa en el trabajo previo realizado por Manuel Gil \cite{rar2}, docente de la Universidad de Sevilla. En su proyecto desarrolló un simulador de vuelo para drones, donde aplicó las ecuaciones del movimiento de manera ordenada y separada por módulos para facilitar su comprensión. El proyecto se basó en unas ecuaciones ideales determinadas para el cálculo de las fuerzas ejercidas por los rotores, al igual que en una serie de simplificaciones que hacen al simulador un sistema simple capaz de ser implementado en una placa base que soporte un coste computacional muy bajo. Este simulador se basa en la aplicación de una serie de módulos que se relacionan entre ellos intercambiando información de manera que partiendo de una trayectoria inicial se consiga una posición, velocidad lineal y angular, y unos ángulos de Euler para poder conocer el comportamiento de la aeronave. Concretamente, la planta motora presenta una peculiar separación modular para procesar todo el cálculo. En la Figura \ref{Figure:dia1}, desarrollada por el docente, se muestra el esquema desarrollado en este documento, mostrando la relación entre cada módulo, dejando a un lado ecuaciones densas y laboriosas para dar lugar a un esquema mucho más visual e intuitivo.\\
+%referencia los power points de manuel
+ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Fotos/Esq_model.png}
+    \caption{Diagrama de bloques de la dinámica de un multirrotor \cite{rar2}}
+    \label{Figure:dia1}
+\end{figure}
+%ref manuel
+
+En este proyecto se busca ir un paso más allá al aplicar ecuaciones reales para hacer el sistema de simulación aún más realista, así como una serie de suposiciones más cercanas a un sistema real. Para ello, se establece que el cálculo de las fuerzas ejercidas por los rotores no solo depende de la rotación de la hélice y el coeficiente de empuje de la misma, sino que depende de más variables, como la densidad, cuerda, radio, y ángulo de paso, entre otros. Este procedimiento está basado en \cite{Valen}. Por ello, el objetivo principal es proporcionar a la Escuela Superior de Ingeniería (ESI) una herramienta de simulación de trayectorias de drones realista que esté desarrollada desde cero y explicada paso a paso. Esta herramienta permitirá modificar de manera modular tanto la herramienta en sí como los parámetros de la aeronave deseada.\\%Bien %poner pdf de Rotary Wing y listo
+
+La intención es proporcionar a la ESI una herramienta que permita cambiar tanto las propiedades dinámicas como físicas de un multirrotor, lo que posibilitará simular diferentes variantes de aeronaves multirrotor. Esto permitirá a los estudiantes de la ESI explorar y comprender mejor los conceptos relacionados con la dinámica de vuelo de los drones y su comportamiento en diferentes condiciones.\\
