@@ -14,9 +14,9 @@ V_wind = [2.0; 1.5; 0.0];
 wind_gust_amp = 0.5;
 
 % 3. Cargar subsistemas
-run('params_multirrotor.m');
-run('params_alafija.m');
-run('params_radar.m');
+params_multirrotor;
+params_alafija;
+params_radar;
 
 % 4. Condiciones Iniciales de Simulación
 % Posición inicial del cuadricóptero [x, y, z] (m)

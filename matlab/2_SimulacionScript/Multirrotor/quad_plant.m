@@ -1,10 +1,17 @@
-function [state_dot] = quad_plant(state, u, params, wind_params)
-    % QUAD_PLANT Ecuaciones de movimiento 6-DOF del cuadricóptero interceptor
-    % Basado en las dinámicas originales pero estructurado limpiamente
-    % state: [x y z dx dy dz phi theta psi p q r]' (12x1)
-    % u: Entradas de control [Empuje(U1) Roll(U2) Pitch(U3) Yaw(U4)]'
-    % params: Estructura con m_q (incluye m_carga), I_q
-    % wind_params: Estructura con V_wind y wind_gust_amp
+function [state_dot] = quad_plant(state, W_sq, params, wind_params)
+    % QUAD_PLANT Módulo del Cuadricóptero (Planta 6-DOF)
+    % Recibe W_sq (las velocidades al cuadrado de los rotores) y calcula la dinámica.
+    
+    % Reconstruir U a partir de la velocidad de los rotores (Efecto aerodinámico real)
+    k_t = params.k_t;
+    k_q = params.k_q;
+    L   = params.L_q;
+    
+    U1 = k_t * sum(W_sq);
+    U2 = k_t * L * (-W_sq(1) + W_sq(2) + W_sq(3) - W_sq(4));
+    U3 = k_t * L * (W_sq(1) - W_sq(2) + W_sq(3) - W_sq(4));
+    U4 = k_q * (-W_sq(1) - W_sq(2) + W_sq(3) + W_sq(4));
+    u = [U1; U2; U3; U4];
     
     vel_e = state(4:6); 
     euler = state(7:9);

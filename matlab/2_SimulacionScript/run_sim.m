@@ -4,6 +4,11 @@
 
 clear; clc; close all;
 
+% Añadir subcarpetas al path
+addpath('Multirrotor');
+addpath('AlaFija');
+addpath('GuiadoRadar');
+
 % 1. Inicialización de parámetros
 disp('Inicializando parámetros...');
 params_init;
@@ -45,62 +50,40 @@ for k = 1:(N_steps-1)
     end
     
     % --- B. LEY DE GUIADO (Navegación Proporcional + Persecución) ---
-    % En la realidad vendría de un EKF. Aquí usamos la vel real para el test
+    % --- B. MÓDULO DE GUIADO ---
     vel_c_est = state_c(4:6); 
-    a_pn = guidance_pn(state_q(1:3), state_q(4:6), meas_pos_c, vel_c_est, 4.0);
+    pos_ref = guidance_block(state_q(1:3), state_q(4:6), meas_pos_c, vel_c_est);
     
-    % El dron necesita empuje hacia delante para alcanzar al objetivo (a 24 m/s)
-    dir_los = (meas_pos_c - state_q(1:3));
-    dist_los = norm(dir_los);
-    if dist_los > 0
-        dir_los = dir_los / dist_los;
-    end
-    vel_q_los = dot(state_q(4:6), dir_los);
-    a_forward = 1.5 * (24 - vel_q_los) * dir_los; 
+    % --- C. ARQUITECTURA DE CONTROL MULTIRROTOR ---
     
-    a_c = a_pn + a_forward;
+    % 1. Módulo del Controlador XYZ
+    yaw_actual = state_q(9);
+    [U1, roll_ref, pitch_ref, yaw_ref] = controller_xyz(state_q(1:3), state_q(4:6), pos_ref, m_q, yaw_actual);
     
-    % --- C. CONTROLADOR (Simplificado / Placeholder) ---
-    % 1. Limitar aceleración comandada para evitar volcar el dron
-    norm_ac_xy = norm(a_c(1:2));
-    if norm_ac_xy > 15
-        a_c(1:2) = a_c(1:2) * (15 / norm_ac_xy);
-    end
+    % 2. Módulo Estabilizador (Euler)
+    [U2, U3, U4] = controller_attitude(roll_ref, pitch_ref, yaw_ref, state_q(7:9), state_q(10:12));
     
-    % Convertir aceleración en comandos de actitud (Pequeños ángulos)
-    theta_des =  a_c(1) / g;
-    phi_des   = -a_c(2) / g;
+    % 3. Módulo Control FeedForward (Mezclador a rotores)
+    params_q.m_q = m_q; 
+    params_q.I_q = I_q;
+    params_q.k_t = k_t; 
+    params_q.k_q = k_q; 
+    params_q.L_q = L_q;
+    W_sq = control_ff(U1, U2, U3, U4, params_q);
     
-    % Limitar ángulos a 45 grados (pi/4)
-    theta_des = max(min(theta_des, pi/4), -pi/4);
-    phi_des   = max(min(phi_des, pi/4), -pi/4);
-    
-    % 2. Lazo de Control de Actitud (PD)
-    kp_att = 0.7; kd_att = 0.14;
-    U2 = kp_att * (phi_des - state_q(7)) + kd_att * (0 - state_q(10));
-    U3 = kp_att * (theta_des - state_q(8)) + kd_att * (0 - state_q(11));
-    U4 = 0; % Sin control de guiñada
-    
-    % 3. Lazo de Control Vertical (Empuje)
-    % Ajustar U1 por el ángulo para no perder altitud al inclinarse
-    cos_terms = cos(state_q(7))*cos(state_q(8));
-    U1 = m_q * (g + a_c(3)) / max(cos_terms, 0.5); 
-    U1 = max(min(U1, 25), 0); % Limitar empuje a [0, 25] N
-    
-    u_q = [U1; U2; U3; U4]; 
-    
-    % Comandos para Céfiro (Vuelo recto)
+    % Comandos nulos para Céfiro (el piloto automático sobreescribe luego)
     u_c = [0; 0; 0; 0; 0; 0];
     
     % --- D. DINÁMICA DE PLANTAS ---
     wind_params.V_wind = V_wind;
     wind_params.wind_gust_amp = wind_gust_amp;
     
+    % Planta Céfiro
     params_c.m_c = m_c; params_c.I_c = I_c;
     state_dot_c = cefiro_plant(state_c, u_c, params_c, wind_params);
     
-    params_q.m_q = m_q; params_q.I_q = I_q;
-    state_dot_q = quad_plant(state_q, u_q, params_q, wind_params);
+    % 4. Módulo del Cuadricóptero (Planta 6-DOF alimentada por rotores)
+    state_dot_q = quad_plant(state_q, W_sq, params_q, wind_params);
     
     % --- E. INTEGRACIÓN (Euler) ---
     state_c = state_c + state_dot_c * dt;
