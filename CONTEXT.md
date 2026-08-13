@@ -52,14 +52,21 @@ tfg_pedro/
 └── matlab/                     # Scripts .m, funciones y modelos .slx
     ├── 1_TFG_ChoqueMultirrotorConRPAS/ # Funciones base heredadas
     └── 2_SimulacionScript/     # Modelos y simulación basada en scripts
+        ├── AlaFija/
+        │   ├── cefiro_plant.m
+        │   └── params_alafija.m
+        ├── GuiadoRadar/
+        │   ├── guidance_block.m
+        │   ├── guidance_pn.m
+        │   ├── params_radar.m
+        │   └── radar_sim.m
+        ├── Multirrotor/
+        │   ├── control_ff.m
+        │   ├── controller_attitude.m
+        │   ├── controller_xyz.m
+        │   ├── params_multirrotor.m
+        │   └── quad_plant.m
         ├── params_init.m       # Inicializador general
-        ├── params_multirrotor.m# Parámetros cuadricóptero
-        ├── params_alafija.m    # Parámetros Céfiro
-        ├── params_radar.m      # Parámetros Radar
-        ├── cefiro_plant.m      # Planta 6-DOF Céfiro
-        ├── quad_plant.m        # Planta 6-DOF Cuadricóptero
-        ├── radar_sim.m         # Simulación Radar Terrestre
-        ├── guidance_pn.m       # Ley Navegación Proporcional
         └── run_sim.m           # Script principal de prueba y ejecución
 ```
 
